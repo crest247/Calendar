@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'vitest'
 import { holidays, lunarFestivalsIn, solarFestivals } from './holidays'
 
-/** 國曆某年規則算出的放假日中，落在平日（一～五）的日期（週末本來就放假，不比） */
-function weekdaysOff(year: number) {
+/**
+ * 國曆某年規則算出的放假日中，落在平日（一～五）的日期（週末本來就放假，不比）；
+ * from：只比這天以後
+ */
+function weekdaysOff(year: number, from = `${year}-01-01`) {
   const all = new Set<string>()
   for (let y = year - 1; y <= year + 1; y++) for (const d of holidays(y)) all.add(d)
   return [...all]
-    .filter((d) => d.startsWith(`${year}-`))
+    .filter((d) => d.startsWith(`${year}-`) && d >= from)
     .filter((d) => {
       const w = new Date(`${d}T00:00:00Z`).getUTCDay()
       return w !== 0 && w !== 6
@@ -21,16 +24,9 @@ function offBetween(year: number, from: string, to: string) {
 
 // 人事行政總處公布的政府行政機關辦公日曆表；只列平日放假日
 describe('和人事總處行事曆比對（平日放假日）', () => {
-  test('2025', () => {
-    expect(weekdaysOff(2025)).toEqual([
-      '2025-01-01',
-      // 春節：小年夜 1/27（一）～初三 1/31（官方 1/27 為彈性放假，與規則結果相同）
-      '2025-01-27', '2025-01-28', '2025-01-29', '2025-01-30', '2025-01-31',
-      '2025-02-28',
-      // 兒童節與清明節同在 4/4（五）：兒童節改 4/3
-      '2025-04-03', '2025-04-04',
-      // 勞動節：官方辦公日曆表沒有放（公務員 2026 年才放），勞基法勞工有放；規則照放
-      '2025-05-01',
+  // 月曆從 2025 農曆五月（初一 5/27）開始，只比那天以後
+  test('2025（5/27 以後）', () => {
+    expect(weekdaysOff(2025, '2025-05-27')).toEqual([
       // 端午 5/31（六）→ 5/30
       '2025-05-30',
       // 教師節 9/28（日）→ 9/29

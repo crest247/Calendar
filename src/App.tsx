@@ -6,11 +6,13 @@ import { lunarDate, lunarMonth, nextMonth, prevMonth } from './lib/lunar'
 import { buildMonth } from './lib/month'
 import { monthKey, parseMonthParam, type MonthId } from './lib/monthParam'
 
-// 只支援 2025 年（含）以後（design.md「適用範圍」）
-const MIN_YEAR = 2025
+// 只支援 2025 年農曆五月（含）以後（design.md「適用範圍」）
+const MIN_FIRST = lunarMonth({ year: 2025, month: 5, leap: false })!.first
 
 function available(id: MonthId | null): id is MonthId {
-  return id !== null && id.year >= MIN_YEAR && lunarMonth(id) !== null
+  if (id === null) return false
+  const lm = lunarMonth(id)
+  return lm !== null && lm.first >= MIN_FIRST
 }
 
 /** 台灣時間的今天 YYYY-MM-DD */
@@ -18,12 +20,18 @@ function todayInTaiwan() {
   return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10)
 }
 
-/** 網址 ?m= 指定的月份；不合法或超出範圍 → 今天所在的農曆月 */
+/**
+ * 網址 ?m= 指定的月份；沒有 ?m= → 今天所在的農曆月；
+ * ?m= 不合法或超出範圍 → 網址重新導向到今天所在的農曆月
+ */
 function monthFromUrl(): MonthId {
-  const id = parseMonthParam(new URLSearchParams(location.search).get('m'))
+  const params = new URLSearchParams(location.search)
+  const id = parseMonthParam(params.get('m'))
   if (available(id)) return id
   const { year, month, leap } = lunarDate(todayInTaiwan())!
-  return { year, month, leap }
+  const today = { year, month, leap }
+  if (params.has('m')) history.replaceState(null, '', `?m=${monthKey(today)}`)
+  return today
 }
 
 function App() {
