@@ -112,7 +112,7 @@ function addDays(date: string, n: number) {
 /**
  * 連假（design.md「連假」）：放假日加相連的週末，連續 3 天以上。
  * 名稱：每天所屬節日的簡稱依日期接起來（重複只寫一次）＋「連假」；
- * 2 個以上簡稱 → 黃，1 個 → 橙。
+ * 2 個以上簡稱 → 黃；只有清明（節氣）→ 綠；其他 1 個 → 橙。
  */
 function longWeekends(off: Map<string, string[]>, from: string, to: string): MonthPeriod[] {
   const result: MonthPeriod[] = []
@@ -126,7 +126,7 @@ function longWeekends(off: Map<string, string[]>, from: string, to: string): Mon
           start: run[0],
           end: run[run.length - 1],
           name: `${names.join('')}連假`,
-          hue: names.length >= 2 ? '黃' : '橙',
+          hue: names.length >= 2 ? '黃' : names[0] === '清明' ? '綠' : '橙',
         })
       }
     }
