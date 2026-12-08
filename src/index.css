@@ -5,9 +5,7 @@ body {
 
 /* 外層容器：依容器寬度切換排法 */
 .page {
-  container-type: inline-size;
-  max-width: 900px;
-  margin: 0 auto;
+  container: page / inline-size;
 }
 
 /* 寬：左邊月份大字 + 圖例，右邊日期區 */
@@ -109,13 +107,64 @@ body {
   line-height: 1;
 }
 
-/* 窄：日期區在上、佔滿寬度，月份大字 + 圖例在下 */
-@container (width < 560px) {
+/*
+ * 寬：整塊依視窗高度縮放，放進一個畫面，上下左右留 24px，垂直置中。
+ * 內容寬 W 時日期區高 = W × 2/3 × 353/372，所以 W 上限 = 可用高度 × 1.5807。
+ * 左欄字級跟著內容寬等比例縮放：內容寬 900px 時大字 96px、箭頭 48px、圖例 24px。
+ */
+@container page (width >= 768px) {
+  .layout {
+    container-type: inline-size;
+    box-sizing: border-box;
+    padding: 24px;
+    max-width: calc((100dvh - 48px) * 1.5807 + 48px);
+    min-height: 100dvh;
+    margin: 0 auto;
+    align-content: center;
+  }
+
+  .month-char {
+    font-size: calc(100cqw * 96 / 900);
+  }
+
+  .month-nav {
+    font-size: calc(100cqw * 48 / 900);
+  }
+
+  .legend {
+    font-size: calc(100cqw * 24 / 900);
+  }
+}
+
+/* 窄：月份大字在上，日期區在中間佔滿寬度，圖例在下 */
+@container page (width < 768px) {
   .layout {
     grid-template-columns: 1fr;
   }
 
+  /* 拆開左欄，大字和圖例各自排進外層 */
+  .side {
+    display: contents;
+  }
+
+  .month-title,
+  .legend {
+    justify-self: center;
+  }
+
+  .month-title {
+    order: 1;
+  }
+
   .grid {
-    order: -1;
+    order: 2;
+    /* 日期區最大寬度 480px，置中 */
+    justify-self: center;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .legend {
+    order: 3;
   }
 }
