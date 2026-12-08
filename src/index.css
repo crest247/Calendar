@@ -1,0 +1,101 @@
+body {
+  margin: 0;
+  background: #fff;
+}
+
+/* 外層容器：依容器寬度切換排法 */
+.page {
+  container-type: inline-size;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* 寬：左邊月份大字 + 圖例，右邊日期區 */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+
+.side {
+  font-family: 'Huninn', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/*
+ * 圖例：尺寸量自冬月範例圖（範例圖例字約 18px、大字「冬」約 72px），
+ * 依大字 96px 等比例換算（× 4/3）。Huninn 的數字等寬 0.613em、「/」0.433em。
+ */
+.legend {
+  font-size: 24px;
+  line-height: 1.1;
+  margin-top: 0.4em;
+}
+
+/* 月份上標「月/」：頂端與日對齊 */
+.md-m {
+  font-size: 0.62em;
+  vertical-align: 0.48em;
+}
+
+/* 月份數字：兩位寬，個位數置中 */
+.md-mn {
+  display: inline-block;
+  width: 1.23em;
+  text-align: center;
+}
+
+/* 日：兩位寬，個位數置中 */
+.md-d {
+  display: inline-block;
+  width: 1.23em;
+  margin-left: 0.1em;
+  text-align: center;
+}
+
+/* 單日名稱：固定 5 字寬，字與字、字與兩端間距相等（照範例圖） */
+.legend-name {
+  display: inline-flex;
+  width: 5em;
+  margin-left: 0.33em;
+  justify-content: space-evenly;
+}
+
+/* 期間區：和單日區之間空一列 */
+.legend-periods {
+  margin-top: 1.1em;
+}
+
+/* 月份大字：字級固定，不隨日期區縮放 */
+.month-title {
+  text-align: center;
+}
+
+.month-char {
+  position: relative;
+  display: inline-block;
+  font-size: 96px;
+  line-height: 1;
+  color: #000;
+}
+
+/* 閏：月份字左邊、一半大小、頂端對齊，不影響月份字位置 */
+.month-leap {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  font-size: 0.5em;
+  line-height: 1;
+}
+
+/* 窄：日期區在上、佔滿寬度，月份大字 + 圖例在下 */
+@container (width < 560px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .grid {
+    order: -1;
+  }
+}

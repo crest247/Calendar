@@ -1,0 +1,69 @@
+import HexCell from './HexCell'
+import type { MockDay } from '../mock/months'
+import { moonShape } from '../lib/moon'
+import { cellColors } from '../lib/colors'
+import Sun from '../assets/Sun.png'
+import Mon from '../assets/Mon.png'
+import Tue from '../assets/Tue.png'
+import Wed from '../assets/Wed.png'
+import Thu from '../assets/Thu.png'
+import Fri from '../assets/Fri.png'
+import Sat from '../assets/Sat.png'
+
+// getUTCDay() 的順序：0 = 日
+const WEEKDAY_IMAGES = [Sun, Mon, Tue, Wed, Thu, Fri, Sat]
+
+// 範例座標（595×420 版面中的日期區）
+const TOP_X = [239, 343, 447] // 每週上排 3 格
+const BOTTOM_X = [187, 291, 395, 499] // 每週下排 4 格
+const FIRST_Y = 57 // 第一排（星期列）上排的 y
+const ROW_OFFSET = 30 // 上下排差
+const WEEK_STEP = 60 // 週與週的差
+
+// 第 row 排（0 = 星期列）第 i 格（0～6）的左上角座標
+function slot(row: number, i: number) {
+  const y = FIRST_Y + row * WEEK_STEP
+  return i < 3 ? { x: TOP_X[i], y } : { x: BOTTOM_X[i - 3], y: y + ROW_OFFSET }
+}
+
+// 日期區範圍：格子 x 187～553、y 57～約 407.4，再加上描邊凸出（尖角約 2.3px、邊 2px）
+const VIEW = { x: 184, y: 57, w: 556 - 184, h: 410 - 57 }
+
+interface Props {
+  days: MockDay[]
+}
+
+export default function HexGrid({ days }: Props) {
+  return (
+    <svg
+      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+      style={{ display: 'block', width: '100%', height: 'auto' }}
+    >
+      {/* 星期列：第 i 格 = 第 i 天的星期（從初一的星期開始輪） */}
+      {days.slice(0, 7).map((d, i) => {
+        const { x, y } = slot(0, i)
+        const weekday = new Date(`${d.date}T00:00:00Z`).getUTCDay()
+        return <HexCell key={`w${i}`} x={x} y={y} image={WEEKDAY_IMAGES[weekday]} />
+      })}
+      {/* 日期格：農曆日 1～30 依序 */}
+      {days.map((d, k) => {
+        const { x, y } = slot(1 + Math.floor(k / 7), k % 7)
+        const day = Number(d.date.slice(8))
+        const { light, dark } = cellColors(d.hue)
+        return (
+          <HexCell
+            key={d.date}
+            x={x}
+            y={y}
+            label={String(day)}
+            border={dark}
+            light={light}
+            dark={dark}
+            moon={moonShape(d.date)}
+            monthMark={day === 1 ? String(Number(d.date.slice(5, 7))) : undefined}
+          />
+        )
+      })}
+    </svg>
+  )
+}
