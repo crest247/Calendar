@@ -1,5 +1,5 @@
 import HexCell from './HexCell'
-import type { MockDay } from '../mock/months'
+import type { Day } from '../lib/month'
 import { moonShape } from '../lib/moon'
 import { cellColors } from '../lib/colors'
 import Sun from '../assets/Sun.png'
@@ -30,7 +30,7 @@ function slot(row: number, i: number) {
 const VIEW = { x: 184, y: 57, w: 556 - 184, h: 410 - 57 }
 
 interface Props {
-  days: MockDay[]
+  days: Day[]
 }
 
 export default function HexGrid({ days }: Props) {

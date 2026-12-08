@@ -1,5 +1,5 @@
 import { legendColor } from '../lib/colors'
-import type { MockEvent, MockPeriod } from '../mock/months'
+import type { MonthEvent, MonthPeriod } from '../lib/month'
 
 // design.md「圖例」：單日區在上，期間區在下
 
@@ -16,8 +16,8 @@ function MD({ date }: { date: string }) {
 }
 
 interface Props {
-  events: MockEvent[]
-  periods: MockPeriod[]
+  events: MonthEvent[]
+  periods: MonthPeriod[]
 }
 
 export default function Legend({ events, periods }: Props) {
