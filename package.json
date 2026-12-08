@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "vitest run",
+    "build:lunar": "node scripts/build-lunar-data.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
