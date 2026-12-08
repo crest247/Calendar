@@ -1,6 +1,6 @@
 // 組出一個農曆月要顯示的資料：每天的格子顏色、圖例項目
 import type { Hue } from './colors'
-import { holidays, lunarFestivalsIn, solarFestivals } from './holidays'
+import { holidayReasons, lunarFestivalsIn, solarFestivals } from './holidays'
 import { lunarMonth, solarTerms } from './lunar'
 import type { MonthId } from './monthParam'
 
@@ -46,7 +46,7 @@ function dayHue(festivals: number, terms: number, off: boolean): Hue {
   return off ? '綠' : '青'
 }
 
-/** 特殊活動之後再加 */
+/** 期間目前只有連假；特殊活動之後再加 */
 export function buildMonth(id: MonthId): MonthData | null {
   const lm = lunarMonth(id)
   if (!lm) return null
@@ -71,9 +71,13 @@ export function buildMonth(id: MonthId): MonthData | null {
   }
 
   // 補假可能跨年，前後各多查一年
-  const off = new Set<string>()
+  const off = new Map<string, string[]>()
   for (let y = firstYear - 1; y <= lastYear + 1; y++) {
-    for (const d of holidays(y)) off.add(d)
+    for (const [d, reasons] of holidayReasons(y)) {
+      const list = off.get(d) ?? []
+      for (const r of reasons) if (!list.includes(r)) list.push(r)
+      off.set(d, list)
+    }
   }
 
   const days: Day[] = dates.map((d) => {
@@ -92,5 +96,47 @@ export function buildMonth(id: MonthId): MonthData | null {
     })),
   )
 
-  return { ...id, days, events, periods: [] }
+  const first = days[0].date
+  const last = days[days.length - 1].date
+  const periods = longWeekends(off, addDays(first, -15), addDays(last, 15)).filter(
+    (p) => p.end >= first && p.start <= last,
+  )
+
+  return { ...id, days, events, periods }
+}
+
+function addDays(date: string, n: number) {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10)
+}
+
+/**
+ * 連假（design.md「連假」）：放假日加相連的週末，連續 3 天以上。
+ * 名稱：每天所屬節日的簡稱依日期接起來（重複只寫一次）＋「連假」；
+ * 2 個以上簡稱 → 黃，1 個 → 橙。
+ */
+function longWeekends(off: Map<string, string[]>, from: string, to: string): MonthPeriod[] {
+  const result: MonthPeriod[] = []
+  let run: string[] = []
+  const flush = () => {
+    if (run.length >= 3) {
+      const names: string[] = []
+      for (const d of run) for (const r of off.get(d) ?? []) if (!names.includes(r)) names.push(r)
+      if (names.length > 0) {
+        result.push({
+          start: run[0],
+          end: run[run.length - 1],
+          name: `${names.join('')}連假`,
+          hue: names.length >= 2 ? '黃' : '橙',
+        })
+      }
+    }
+    run = []
+  }
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const w = new Date(`${d}T00:00:00Z`).getUTCDay()
+    if (w === 0 || w === 6 || off.has(d)) run.push(d)
+    else flush()
+  }
+  flush()
+  return result
 }

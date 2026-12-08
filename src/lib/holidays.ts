@@ -120,58 +120,63 @@ export function lunarFestivalsIn(year: number): Festival[] {
 const SPRING_MAKEUP: number[][] = [[5], [], [-1], [5, 6], [5, 6], [5, 6], [5, 6]]
 
 /**
- * 國曆某年規則算出的放假日（不含一般週末）。
+ * 國曆某年規則算出的放假日（不含一般週末），以及每天屬於哪些節日（連假名稱用的簡稱，
+ * 見 design.md「連假」）。補假、移過去的放假日算原節日。
  * 補假可能落在前後一年（例：元旦逢週六補在前一年 12/31）。
  */
-export function holidays(year: number): Set<string> {
-  const off = new Set<string>()
+export function holidayReasons(year: number): Map<string, string[]> {
+  const off = new Map<string, string[]>()
+  const mark = (date: string, reasons: string[]) => {
+    const list = off.get(date)
+    if (!list) off.set(date, [...reasons])
+    else for (const r of reasons) if (!list.includes(r)) list.push(r)
+  }
 
   // 放假的節日（各 1 天），之後套一般補假
   const days: string[] = []
-  const add = (date: string | null) => {
-    if (date && !off.has(date)) {
-      off.add(date)
-      days.push(date)
-    }
+  const add = (date: string | null, reason: string) => {
+    if (!date) return
+    if (!off.has(date)) days.push(date)
+    mark(date, [reason])
   }
 
-  add(ymd(year, 1, 1))
-  add(ymd(year, 2, 28))
+  add(ymd(year, 1, 1), '元旦')
+  add(ymd(year, 2, 28), '228')
 
   // 兒童節與清明節同一天：兒童節改前一天；那天是星期四改後一天
   const children = ymd(year, 4, 4)
   const qingming = solarTerms(year).find((t) => t.name === '清明節')?.date ?? null
-  if (children === qingming) add(addDays(children, weekday(children) === 4 ? 1 : -1))
-  add(children)
-  add(qingming)
+  if (children === qingming) add(addDays(children, weekday(children) === 4 ? 1 : -1), '清明')
+  else add(children, '清明')
+  add(qingming, '清明')
 
-  add(ymd(year, 5, 1))
-  add(lunarDay(year, 5, 5))
+  add(ymd(year, 5, 1), '勞動')
+  add(lunarDay(year, 5, 5), '端午')
 
   // 中秋節與教師節同一天：比照兒童節與清明節，教師節改前一天；星期四改後一天
   const teachers = ymd(year, 9, 28)
   const midAutumn = lunarDay(year, 8, 15)
-  if (teachers === midAutumn) add(addDays(teachers, weekday(teachers) === 4 ? 1 : -1))
-  add(teachers)
-  add(midAutumn)
+  if (teachers === midAutumn) add(addDays(teachers, weekday(teachers) === 4 ? 1 : -1), '教師')
+  add(teachers, '教師')
+  add(midAutumn, '中秋')
 
-  add(ymd(year, 10, 10))
-  add(ymd(year, 10, 25))
-  add(ymd(year, 12, 25))
+  add(ymd(year, 10, 10), '國慶')
+  add(ymd(year, 10, 25), '光復')
+  add(ymd(year, 12, 25), '聖誕')
 
   // 春節連假：小年夜～初三，5 天，加上春節補假
   const newYear = lunarDay(year, 1, 1)
   let peaceMoved = false
   if (newYear) {
     const smallEve = addDays(newYear, -2)
-    for (let i = 0; i < 5; i++) off.add(addDays(smallEve, i))
+    for (let i = 0; i < 5; i++) mark(addDays(smallEve, i), ['春節'])
     const wd = weekday(smallEve)
-    for (const n of SPRING_MAKEUP[wd]) off.add(addDays(smallEve, n))
+    for (const n of SPRING_MAKEUP[wd]) mark(addDays(smallEve, n), ['春節'])
 
     // 小年夜逢五、和平紀念日逢週末：和平紀念日的補假改在春節補假後的星期五
     const peace = ymd(year, 2, 28)
     if (wd === 5 && isWeekend(peace)) {
-      off.add(addDays(smallEve, 7))
+      mark(addDays(smallEve, 7), ['228'])
       peaceMoved = true
     }
   }
@@ -184,8 +189,13 @@ export function holidays(year: number): Set<string> {
     const step = wd === 6 ? -1 : 1
     let d = addDays(date, step)
     while (isWeekend(d) || off.has(d)) d = addDays(d, step)
-    off.add(d)
+    mark(d, off.get(date)!)
   }
 
   return off
+}
+
+/** 國曆某年規則算出的放假日（不含一般週末） */
+export function holidays(year: number): Set<string> {
+  return new Set(holidayReasons(year).keys())
 }
