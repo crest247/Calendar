@@ -2,11 +2,11 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 
-// 平頂六角形，放在 54×54 的方框內（頂點取自範例 SVG）
+// 平頂六邊形，放在 54×54 的方框內（頂點取自範例 SVG）
 export const HEX_POINTS = '13.5,3.6173 40.5,3.6173 54,27 40.5,50.3827 13.5,50.3827 0,27'
 
-// 錨點的外圈：六角形往外放大，圈的內緣離格子外框外緣 2px、圈寬 2px
-// （格子外框中線在邊上、外側 1px，所以圈的中線離邊 4px）；是正六角形，從中心等比放大
+// 錨點的外圈：六邊形往外放大，圈的內緣離格子外框外緣 2px、圈寬 2px
+// （格子外框中線在邊上、外側 1px，所以圈的中線離邊 4px）；是正六邊形，從中心等比放大
 const HEX_APOTHEM = 27 * Math.cos(Math.PI / 6)
 const RING_SCALE = (HEX_APOTHEM + 4) / HEX_APOTHEM
 const HEX_RING_POINTS = HEX_POINTS.split(' ')
@@ -33,7 +33,7 @@ interface Props {
   moon?: MoonShape
   /** 國曆 1 號格子上的小月份數字 */
   monthMark?: string
-  /** 星期圖片：有的話只畫圖（六角形裁切），不畫底色 */
+  /** 星期圖片：有的話只畫圖（六邊形裁切），不畫底色 */
   image?: string
 }
 

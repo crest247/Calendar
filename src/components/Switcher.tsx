@@ -9,7 +9,7 @@ const SYSTEMS: { value: MonthSystem; label: string }[] = [
 ]
 
 const TYPES: { value: LayoutType; label: string }[] = [
-  { value: 'hexagon', label: '六角形' },
+  { value: 'hexagon', label: '六邊形' },
   { value: 'square', label: '正方形' },
 ]
 
