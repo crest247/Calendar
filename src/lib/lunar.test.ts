@@ -15,7 +15,7 @@ describe('lunarMonth', () => {
     expect(lunarMonth(id(2025, 7))?.first).toBe('2025-08-23')
   })
 
-  it('2033 閏十一月（design.md 範例）', () => {
+  it('2033 閏十一月（calendar-systems.md 範例）', () => {
     expect(lunarMonth(id(2033, 11, true))?.first).toBe('2033-12-22')
     expect(prevMonth(id(2033, 11, true))).toEqual(id(2033, 11))
     expect(lunarMonth(id(2033, 11))?.first).toBe('2033-11-22')
@@ -55,7 +55,7 @@ describe('lunarDate', () => {
 })
 
 describe('solarTerms', () => {
-  it('2026 年 24 個日期等於 design.md 範例', () => {
+  it('2026 年 24 個日期等於 calendar-systems.md 範例', () => {
     expect(solarTerms(2026).map((t) => Number(t.date.slice(8)))).toEqual([
       5, 20, 4, 18, 5, 20, 5, 20, 5, 21, 5, 21, 7, 23, 7, 23, 7, 23, 8, 23, 7, 22, 7, 22,
     ])

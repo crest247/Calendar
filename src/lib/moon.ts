@@ -7,7 +7,7 @@ export interface MoonShape {
   darkSide: 'left' | 'right'
 }
 
-/** 台灣時間當天 24:00（＝隔天 00:00）的月相（design.md「月相」） */
+/** 台灣時間當天 24:00（＝隔天 00:00）的月相（design.md「月相」、layout-hexagon.md「月相」） */
 export function moonShape(date: string): MoonShape {
   const angle = MoonPhase(new Date(Date.parse(`${date}T00:00:00+08:00`) + 86400000))
   return angle < 180

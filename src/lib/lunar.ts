@@ -1,4 +1,4 @@
-// 農曆查詢（資料來源：香港天文台，見 design.md「農曆日期」）
+// 農曆查詢（資料來源：香港天文台，見 calendar-systems.md「農曆日期」）
 // 年份是農曆年：以正月初一為年首，臘月仍屬前一年
 import { LUNAR_MONTHS, SOLAR_TERM_DAYS } from '../data/lunar'
 import type { MonthId } from './monthParam'

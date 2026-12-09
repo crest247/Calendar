@@ -1,5 +1,5 @@
-// design.md「月份大字」：一律一個字，閏月在左邊以上標方式加「閏」
-// 兩側是上一月、下一月按鈕（design.md「月份切換」）
+// calendar-systems.md「月份大字」：一律一個字，閏月在左邊以上標方式加「閏」
+// 兩側是上一月、下一月按鈕（calendar-systems.md「月份切換」）
 const MONTH_CHARS = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '臘']
 
 interface Props {
