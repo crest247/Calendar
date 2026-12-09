@@ -2,15 +2,19 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 
-// layout-square.md「格子大小」：圓 r = 27（放在 54×54 的方框內），正方形內接於圓，邊長 54 / √2
-export const SQUARE_SIDE = 54 / Math.SQRT2
-const A = 27 - SQUARE_SIDE / 2
+// layout-square.md「格子大小」：正方形邊長 54，外接圓 r = 54 / √2
+export const SQUARE_SIDE = 54
+const HALF = SQUARE_SIDE / 2
+// moonPath、星期圖片都是以 r = 27、54×54 的方框畫的，放大 √2 倍剛好是外接圓
+const K = Math.SQRT2
+const R = 27 * K
 
 interface Props {
-  x: number
-  y: number
+  /** 格子中心 */
+  cx: number
+  cy: number
   label?: string
-  /** 外框顏色（外側 2px） */
+  /** 外框顏色（以格子邊緣為中線，寬 2px） */
   border?: string
   /** 淺色（亮面、暗面上的數字） */
   light?: string
@@ -23,26 +27,27 @@ interface Props {
   image?: string
 }
 
-/** (x, y) 是 54×54 方框的左上角；正方形在方框正中央 */
-export default function SquareCell({ x, y, label, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
+export default function SquareCell({ cx, cy, label, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const squareClip = `sq${id}`
   const darkClip = `dark${id}`
 
   const rect = (props: React.SVGProps<SVGRectElement>) => (
-    <rect x={A} y={A} width={SQUARE_SIDE} height={SQUARE_SIDE} {...props} />
+    <rect x={-HALF} y={-HALF} width={SQUARE_SIDE} height={SQUARE_SIDE} {...props} />
   )
+  // 圓心在格子中心、r = 27 的 54×54 方框 → 放大 √2 倍
+  const moonTransform = `translate(${-R} ${-R}) scale(${K})`
 
-  // 字級與基線暫時沿用六角形的數值（layout-square.md「格子內的數字」待量）
+  // 字級與基線沿用六角形（基線相對格子中心：數字 +7.75、小月份數字 −10）
   const text = (fill: string) => (
     <>
       {label && (
-        <text x={27} y={34.75} textAnchor="middle" fontFamily="Oxanium" fontSize={23.5} fontWeight={700} fill={fill}>
+        <text x={0} y={7.75} textAnchor="middle" fontFamily="Oxanium" fontSize={23.5} fontWeight={700} fill={fill}>
           {label}
         </text>
       )}
       {monthMark && (
-        <text x={27} y={17} textAnchor="middle" fontFamily="Oxanium" fontSize={10} fontWeight={700} fill={fill}>
+        <text x={0} y={-10} textAnchor="middle" fontFamily="Oxanium" fontSize={10} fontWeight={700} fill={fill}>
           {monthMark}
         </text>
       )}
@@ -51,29 +56,29 @@ export default function SquareCell({ x, y, label, border, light = '#c9c9c9', dar
 
   if (image) {
     return (
-      <g transform={`translate(${x} ${y})`}>
+      <g transform={`translate(${cx} ${cy})`}>
         <defs>
           <clipPath id={squareClip}>{rect({})}</clipPath>
         </defs>
-        <image href={image} width={54} height={54} clipPath={`url(#${squareClip})`} />
+        <image href={image} x={-R} y={-R} width={2 * R} height={2 * R} clipPath={`url(#${squareClip})`} />
       </g>
     )
   }
 
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${cx} ${cy})`}>
       {rect({ fill: light })}
       {moon && (
         <>
           <defs>
             <clipPath id={squareClip}>{rect({})}</clipPath>
             <clipPath id={darkClip}>
-              <path d={darkPath(moon)} />
+              <path d={darkPath(moon)} transform={moonTransform} />
             </clipPath>
           </defs>
           {text(dark)}
           <g clipPath={`url(#${squareClip})`}>
-            <path d={darkPath(moon)} fill={dark} />
+            <path d={darkPath(moon)} transform={moonTransform} fill={dark} />
           </g>
           <g clipPath={`url(#${darkClip})`}>{text(light)}</g>
         </>

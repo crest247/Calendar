@@ -27,10 +27,10 @@ export default function SquareGrid({ days }: Props) {
   const dateRows = Math.ceil((startDow + days.length) / 7)
   const rows = 1 + dateRows // 含星期列
 
-  // 第 row 排（0 = 星期列）第 col 欄的 54×54 方框左上角（正方形中心在方框中心）
-  const box = (row: number, col: number) => ({
-    x: SQUARE_SIDE / 2 + col * PITCH - 27,
-    y: SQUARE_SIDE / 2 + row * PITCH - 27,
+  // 第 row 排（0 = 星期列）第 col 欄的格子中心
+  const center = (row: number, col: number) => ({
+    cx: SQUARE_SIDE / 2 + col * PITCH,
+    cy: SQUARE_SIDE / 2 + row * PITCH,
   })
 
   const w = 6 * PITCH + SQUARE_SIDE + 2 * STROKE
@@ -39,18 +39,18 @@ export default function SquareGrid({ days }: Props) {
   return (
     <svg viewBox={`${-STROKE} ${-STROKE} ${w} ${h}`} style={{ display: 'block', width: '100%', height: 'auto' }}>
       {WEEKDAY_IMAGES.map((img, col) => {
-        const { x, y } = box(0, col)
-        return <SquareCell key={`w${col}`} x={x} y={y} image={img} />
+        const { cx, cy } = center(0, col)
+        return <SquareCell key={`w${col}`} cx={cx} cy={cy} image={img} />
       })}
       {days.map((d, k) => {
-        const { x, y } = box(1 + Math.floor((startDow + k) / 7), (startDow + k) % 7)
+        const { cx, cy } = center(1 + Math.floor((startDow + k) / 7), (startDow + k) % 7)
         const day = Number(d.date.slice(8))
         const { light, dark } = cellColors(d.hue)
         return (
           <SquareCell
             key={d.date}
-            x={x}
-            y={y}
+            cx={cx}
+            cy={cy}
             label={String(day)}
             border={dark}
             light={light}
