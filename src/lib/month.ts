@@ -4,6 +4,7 @@ import { holidayReasons, lunarFestivalsIn, solarFestivals } from './holidays'
 import { lunarMonth, solarTerms } from './lunar'
 import type { MonthId } from './monthParam'
 import { solarAvailable, solarMonth } from './solar'
+import { earthlyAvailable, earthlyMonth } from './earthly'
 
 export interface Day {
   /** 國曆日期 YYYY-MM-DD */
@@ -58,6 +59,13 @@ export function buildSolarMonth(id: MonthId): MonthData | null {
   if (!solarAvailable(id)) return null
   const sm = solarMonth(id)
   return { ...id, ...buildRange(sm.first, sm.length) }
+}
+
+/** 地支月（?m=YYYY-MM 的 MM 對應見 earthly.ts）；超出範圍回 null */
+export function buildEarthlyMonth(id: MonthId): MonthData | null {
+  if (!earthlyAvailable(id)) return null
+  const em = earthlyMonth(id)
+  return em ? { ...id, ...buildRange(em.first, em.length) } : null
 }
 
 /** 從 first 起連續 length 天的格子顏色、圖例 */

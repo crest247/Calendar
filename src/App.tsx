@@ -7,8 +7,9 @@ import MonthTitle from './components/MonthTitle'
 import Legend from './components/Legend'
 import { lunarDate, lunarMonth, nextMonth, prevMonth } from './lib/lunar'
 import { nextSolarMonth, prevSolarMonth, solarAvailable } from './lib/solar'
-import { buildMonth, buildSolarMonth } from './lib/month'
-import { MONTH_CHARS } from './lib/monthChars'
+import { earthlyAvailable, earthlyMonthOf, nextEarthlyMonth, prevEarthlyMonth } from './lib/earthly'
+import { buildEarthlyMonth, buildMonth, buildSolarMonth } from './lib/month'
+import { EARTHLY_CHARS, MONTH_CHARS } from './lib/monthChars'
 import { monthKey, parseMonthParam, type MonthId } from './lib/monthParam'
 
 // 只支援 2025 年農曆五月（含）以後（design.md「適用範圍」）
@@ -17,6 +18,7 @@ const MIN_FIRST = lunarMonth({ year: 2025, month: 5, leap: false })!.first
 function available(system: MonthSystem, id: MonthId | null): id is MonthId {
   if (id === null) return false
   if (system === 'solar') return solarAvailable(id)
+  if (system === 'earthly') return earthlyAvailable(id)
   const lm = lunarMonth(id)
   return lm !== null && lm.first >= MIN_FIRST
 }
@@ -26,9 +28,10 @@ function todayInTaiwan() {
   return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10)
 }
 
-/** 今天所在的月（農曆月或國曆月） */
+/** 今天所在的月（農曆月、國曆月或地支月） */
 function currentMonth(system: MonthSystem): MonthId {
   const today = todayInTaiwan()
+  if (system === 'earthly') return earthlyMonthOf(today)
   if (system === 'solar') return { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)), leap: false }
   const { year, month, leap } = lunarDate(today)!
   return { year, month, leap }
@@ -79,10 +82,11 @@ function App() {
     setId(to)
   }
 
-  const solar = system === 'solar'
-  const prev = solar ? prevSolarMonth(id) : prevMonth(id)
-  const next = solar ? nextSolarMonth(id) : nextMonth(id)
-  const month = (solar ? buildSolarMonth(id) : buildMonth(id))!
+  const prev = { lunar: prevMonth, solar: prevSolarMonth, earthly: prevEarthlyMonth }[system](id)
+  const next = { lunar: nextMonth, solar: nextSolarMonth, earthly: nextEarthlyMonth }[system](id)
+  const month = { lunar: buildMonth, solar: buildSolarMonth, earthly: buildEarthlyMonth }[system](id)!
+  const label = { lunar: MONTH_CHARS[month.month - 1], solar: String(month.month), earthly: EARTHLY_CHARS[month.month - 1] }[system]
+  const showMonthMark = system !== 'solar'
 
   return (
     <div className="page">
@@ -90,7 +94,7 @@ function App() {
         {/* 左欄：月份大字 + 圖例 */}
         <div className="side">
           <MonthTitle
-            label={solar ? String(month.month) : MONTH_CHARS[month.month - 1]}
+            label={label}
             leap={month.leap}
             onPrev={available(system, prev) ? () => go(prev) : undefined}
             onNext={available(system, next) ? () => go(next) : undefined}
@@ -99,9 +103,9 @@ function App() {
         </div>
         <div className="grid">
           {type === 'square' ? (
-            <SquareGrid days={month.days} showMonthMark={!solar} />
+            <SquareGrid days={month.days} showMonthMark={showMonthMark} />
           ) : (
-            <HexGrid days={month.days} showMonthMark={!solar} />
+            <HexGrid days={month.days} showMonthMark={showMonthMark} />
           )}
         </div>
       </div>
