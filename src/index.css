@@ -21,6 +21,11 @@ body {
   align-items: center;
 }
 
+/* 日期區：手機點格子時不要閃點擊高亮（藍色） */
+.grid svg {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /*
  * 圖例：尺寸量自冬月範例圖（範例圖例字約 18px、大字「冬」約 72px），
  * 依大字 96px 等比例換算（× 4/3）。Huninn 的數字等寬 0.613em、「/」0.433em。
