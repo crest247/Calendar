@@ -26,7 +26,7 @@ function slot(row: number, i: number) {
   return i < 3 ? { x: TOP_X[i], y } : { x: BOTTOM_X[i - 3], y: y + ROW_OFFSET }
 }
 
-// 日期區範圍：格子 x 187～553，再加上今天的外圈往外凸出（尖角約 5.8px、邊 5px）：
+// 日期區範圍：格子 x 187～553，再加上錨點的外圈往外凸出（尖角約 5.8px、邊 5px）：
 // 左邊最外的格子外圈到 x ≈ 181.2、右邊到 ≈ 558.8，上下各留約 1.7px；
 // y 從 57（星期列上緣）到第 5 排日期的上排下緣的外圈（≈ 412.4）加邊 → 414（最多 31 天）；
 // 32 天會用到第 5 排的下排，高度多 ROW_OFFSET
@@ -34,13 +34,15 @@ const VIEW = { x: 179.5, y: 57, w: 381, h: 414 - 57 }
 
 interface Props {
   days: Day[]
-  /** 今天（YYYY-MM-DD）：這一天的格子外面畫外圈 */
-  today: string
+  /** 錨點（YYYY-MM-DD）：這一天的格子外面畫外圈 */
+  anchor: string
+  /** 點日期格：換錨點 */
+  onPick: (date: string) => void
   /** 1 日的格子要不要顯示小月份數字（國曆月不顯示） */
   showMonthMark: boolean
 }
 
-export default function HexGrid({ days, today, showMonthMark }: Props) {
+export default function HexGrid({ days, anchor, onPick, showMonthMark }: Props) {
   const h = VIEW.h + (days.length > 31 ? ROW_OFFSET : 0)
 
   return (
@@ -65,7 +67,8 @@ export default function HexGrid({ days, today, showMonthMark }: Props) {
             x={x}
             y={y}
             label={String(day)}
-            today={d.date === today}
+            anchor={d.date === anchor}
+            onClick={() => onPick(d.date)}
             border={dark}
             light={light}
             dark={dark}

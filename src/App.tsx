@@ -10,9 +10,10 @@ import Legend from './components/Legend'
 import { lunarDate, nextMonth, prevMonth } from './lib/lunar'
 import { nextSolarMonth, prevSolarMonth } from './lib/solar'
 import { earthlyMonthOf, nextEarthlyMonth, prevEarthlyMonth } from './lib/earthly'
-import { available, monthContaining } from './lib/switchSystem'
+import { available, clampDate, monthContaining } from './lib/switchSystem'
 import Switcher from './components/Switcher'
-import { buildEarthlyMonth, buildMonth, buildSolarMonth } from './lib/month'
+import { buildMonthIn } from './lib/month'
+import { defaultAnchor, moveAnchor } from './lib/anchor'
 import { EARTHLY_CHARS, MONTH_CHARS } from './lib/monthChars'
 import { monthKey, parseMonthParam, type MonthId } from './lib/monthParam'
 
@@ -55,31 +56,53 @@ const urlWithMonth = (to: MonthId) => urlWith({ m: monthKey(to) })
 const typeFromUrl = () => parseTypeParam(new URLSearchParams(location.search).get('type'))
 const systemFromUrl = () => parseSystemParam(new URLSearchParams(location.search).get('system'))
 
+/** 這個月的錨點：存著的（上一頁、下一頁帶回來的）在這個月裡就用它，否則今天在這個月就是今天，否則第一天 */
+function anchorFor(system: MonthSystem, id: MonthId, saved?: unknown): string {
+  const days = buildMonthIn(system, id)!.days
+  if (typeof saved === 'string' && days.some((d) => d.date === saved)) return saved
+  return defaultAnchor(days, todayInTaiwan())
+}
+
 function App() {
   const [system, setSystem] = useState(systemFromUrl)
   const [id, setId] = useState(() => monthFromUrl(system))
   const [type, setType] = useState(typeFromUrl)
+  // 錨點（框起來的那一天）：不進網址，存在 history.state，上一頁、下一頁帶得回來
+  const [anchor, setAnchor] = useState(() => anchorFor(system, id))
 
   // 瀏覽器上一頁、下一頁
   useEffect(() => {
-    const onPop = () => {
+    const onPop = (e: PopStateEvent) => {
       const s = systemFromUrl()
+      const to = monthFromUrl(s)
       setSystem(s)
-      setId(monthFromUrl(s))
+      setId(to)
       setType(typeFromUrl())
+      setAnchor(anchorFor(s, to, e.state?.anchor))
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  const go = (to: MonthId) => {
-    history.pushState(null, '', urlWithMonth(to))
-    setId(to)
-  }
-
   const prev = { lunar: prevMonth, solar: prevSolarMonth, earthly: prevEarthlyMonth }[system](id)
   const next = { lunar: nextMonth, solar: nextSolarMonth, earthly: nextEarthlyMonth }[system](id)
-  const month = { lunar: buildMonth, solar: buildSolarMonth, earthly: buildEarthlyMonth }[system](id)!
+  const month = buildMonthIn(system, id)!
+
+  // 換月份、換年：錨點跑到新月的同一個第幾天
+  const go = (to: MonthId) => {
+    const a = moveAnchor(month.days, buildMonthIn(system, to)!.days, anchor)
+    history.pushState({ anchor: a }, '', urlWithMonth(to))
+    setId(to)
+    setAnchor(a)
+  }
+
+  // 點日期格：錨點換成那一天（網址不變）
+  const pick = (date: string) => {
+    if (date === anchor) return
+    history.replaceState({ anchor: date }, '', location.href)
+    setAnchor(date)
+  }
+
   const label = { lunar: MONTH_CHARS[month.month - 1], solar: String(month.month), earthly: EARTHLY_CHARS[month.month - 1] }[system]
   const showMonthMark = system !== 'solar'
   const prevYear = shiftYear(id, -1)
@@ -87,17 +110,19 @@ function App() {
 
   const switchType = (t: LayoutType) => {
     if (t === type) return
-    history.pushState(null, '', urlWith({ type: t }))
+    history.pushState({ anchor }, '', urlWith({ type: t }))
     setType(t)
   }
 
-  // 換月制：跳到新月制裡包含目前這個月第一天的月
+  // 換月制：跳到新月制裡包含錨點的月（錨點先夾進新月制的範圍）
   const switchSystem = (s: MonthSystem) => {
     if (s === system) return
-    const to = monthContaining(s, month.days[0].date)
-    history.pushState(null, '', urlWith({ system: s, m: monthKey(to) }))
+    const a = clampDate(s, anchor)
+    const to = monthContaining(s, a)
+    history.pushState({ anchor: a }, '', urlWith({ system: s, m: monthKey(to) }))
     setSystem(s)
     setId(to)
+    setAnchor(a)
   }
 
   return (
@@ -121,9 +146,9 @@ function App() {
         </div>
         <div className="grid">
           {type === 'square' ? (
-            <SquareGrid days={month.days} today={todayInTaiwan()} showMonthMark={showMonthMark} />
+            <SquareGrid days={month.days} anchor={anchor} onPick={pick} showMonthMark={showMonthMark} />
           ) : (
-            <HexGrid days={month.days} today={todayInTaiwan()} showMonthMark={showMonthMark} />
+            <HexGrid days={month.days} anchor={anchor} onPick={pick} showMonthMark={showMonthMark} />
           )}
         </div>
       </div>

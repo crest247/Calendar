@@ -16,18 +16,20 @@ const WEEKDAY_IMAGES = [Sun, Mon, Tue, Wed, Thu, Fri, Sat]
 // layout-square.md「排列」：格子間距同六角形（中心距 60 − 格高 54 × √3 / 2）
 const GAP = 60 - (54 * Math.sqrt(3)) / 2
 const PITCH = SQUARE_SIDE + GAP
-// 格子外往外留的邊：今天的外圈外緣離格子邊 RING_OFFSET + 1（圈寬 2 的一半），再留 1px
+// 格子外往外留的邊：錨點的外圈外緣離格子邊 RING_OFFSET + 1（圈寬 2 的一半），再留 1px
 const PAD = RING_OFFSET + 2
 
 interface Props {
   days: Day[]
-  /** 今天（YYYY-MM-DD）：這一天的格子外面畫外圈 */
-  today: string
+  /** 錨點（YYYY-MM-DD）：這一天的格子外面畫外圈 */
+  anchor: string
+  /** 點日期格：換錨點 */
+  onPick: (date: string) => void
   /** 1 日的格子要不要顯示小月份數字（國曆月不顯示） */
   showMonthMark: boolean
 }
 
-export default function SquareGrid({ days, today, showMonthMark }: Props) {
+export default function SquareGrid({ days, anchor, onPick, showMonthMark }: Props) {
   const startDow = new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
   const dateRows = Math.ceil((startDow + days.length) / 7)
   const rows = 1 + dateRows // 含星期列
@@ -57,7 +59,8 @@ export default function SquareGrid({ days, today, showMonthMark }: Props) {
             cx={cx}
             cy={cy}
             label={String(day)}
-            today={d.date === today}
+            anchor={d.date === anchor}
+            onClick={() => onPick(d.date)}
             border={dark}
             light={light}
             dark={dark}

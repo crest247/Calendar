@@ -2,6 +2,7 @@
 import { lunarDate, lunarMonth, nextMonth } from './lunar'
 import { earthlyAvailable, earthlyMonth, earthlyMonthOf } from './earthly'
 import { solarAvailable, solarMonth } from './solar'
+import { buildMonthIn } from './month'
 import type { MonthSystem } from './systemParam'
 import type { MonthId } from './monthParam'
 
@@ -39,6 +40,14 @@ function firstDate(system: MonthSystem, id: MonthId) {
   if (system === 'solar') return solarMonth(id).first
   if (system === 'earthly') return earthlyMonth(id)!.first
   return lunarMonth(id)!.first
+}
+
+/** 把日期（YYYY-MM-DD）夾進該月制的範圍：早於最早月的第一天 → 那一天，晚於最晚月的最後一天 → 那一天 */
+export function clampDate(system: MonthSystem, date: string): string {
+  const first = firstDate(system, EARLIEST[system])
+  if (date < first) return first
+  const last = buildMonthIn(system, latest(system))!.days.at(-1)!.date
+  return date > last ? last : date
 }
 
 /**
