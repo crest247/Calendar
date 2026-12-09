@@ -179,7 +179,7 @@ body {
 
 /*
  * 寬：整塊依視窗高度縮放，放進一個畫面，上下左右留 24px，垂直置中。
- * 內容寬 W 時日期區高 = W × 2/3 × 383/372（用最高的 32 天算），所以 W 上限 = 可用高度 × 1.4569。
+ * 內容寬 W 時日期區高 = W × 2/3 × 387/381（用最高的 32 天算），所以 W 上限 = 可用高度 × 1.4767。
  * 左欄字級跟著內容寬等比例縮放：內容寬 900px 時大字 96px、箭頭 48px、圖例 24px。
  */
 @container page (width >= 768px) {
@@ -187,7 +187,7 @@ body {
     container-type: inline-size;
     box-sizing: border-box;
     padding: 24px;
-    max-width: calc((100dvh - 48px) * 1.4569 + 48px);
+    max-width: calc((100dvh - 48px) * 1.4767 + 48px);
     min-height: 100dvh;
     margin: 0 auto;
     align-content: center;

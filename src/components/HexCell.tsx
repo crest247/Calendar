@@ -5,10 +5,23 @@ import { darkPath } from './moonPath'
 // 平頂六角形，放在 54×54 的方框內（頂點取自範例 SVG）
 export const HEX_POINTS = '13.5,3.6173 40.5,3.6173 54,27 40.5,50.3827 13.5,50.3827 0,27'
 
+// 今天的外圈：六角形往外放大，圈的內緣離格子外框外緣 2px、圈寬 2px
+// （格子外框中線在邊上、外側 1px，所以圈的中線離邊 4px）；是正六角形，從中心等比放大
+const HEX_APOTHEM = 27 * Math.cos(Math.PI / 6)
+const RING_SCALE = (HEX_APOTHEM + 4) / HEX_APOTHEM
+const HEX_RING_POINTS = HEX_POINTS.split(' ')
+  .map((p) => {
+    const [px, py] = p.split(',').map(Number)
+    return `${27 + (px - 27) * RING_SCALE},${27 + (py - 27) * RING_SCALE}`
+  })
+  .join(' ')
+
 interface Props {
   x: number
   y: number
   label?: string
+  /** 今天：外面多畫一圈黑色外圈 */
+  today?: boolean
   /** 外框顏色（外側 2px） */
   border?: string
   /** 淺色（亮面、暗面上的數字） */
@@ -22,7 +35,7 @@ interface Props {
   image?: string
 }
 
-export default function HexCell({ x, y, label, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
+export default function HexCell({ x, y, label, today, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const hexClip = `hex${id}`
   const darkClip = `dark${id}`
@@ -80,6 +93,7 @@ export default function HexCell({ x, y, label, border, light = '#c9c9c9', dark =
       {!moon && text(dark)}
       {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
       {border && <polygon points={HEX_POINTS} fill="none" stroke={border} strokeWidth={2} />}
+      {today && <polygon points={HEX_RING_POINTS} fill="none" stroke="#000" strokeWidth={2} />}
     </g>
   )
 }

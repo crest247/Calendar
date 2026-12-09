@@ -9,11 +9,16 @@ const HALF = SQUARE_SIDE / 2
 const R = SQUARE_SIDE / Math.SQRT2
 const K = R / 27
 
+// 今天的外圈：圈的內緣離格子外框外緣 2px、圈寬 2px（格子外框中線在邊上、外側 1px，所以圈的中線離邊 4px）
+export const RING_OFFSET = 4
+
 interface Props {
   /** 格子中心 */
   cx: number
   cy: number
   label?: string
+  /** 今天：外面多畫一圈黑色外圈 */
+  today?: boolean
   /** 外框顏色（以格子邊緣為中線，寬 2px） */
   border?: string
   /** 淺色（亮面、暗面上的數字） */
@@ -27,7 +32,7 @@ interface Props {
   image?: string
 }
 
-export default function SquareCell({ cx, cy, label, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
+export default function SquareCell({ cx, cy, label, today, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const squareClip = `sq${id}`
   const darkClip = `dark${id}`
@@ -86,6 +91,16 @@ export default function SquareCell({ cx, cy, label, border, light = '#c9c9c9', d
       {!moon && text(dark)}
       {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
       {border && rect({ fill: 'none', stroke: border, strokeWidth: 2 })}
+      {today &&
+        rect({
+          x: -HALF - RING_OFFSET,
+          y: -HALF - RING_OFFSET,
+          width: SQUARE_SIDE + 2 * RING_OFFSET,
+          height: SQUARE_SIDE + 2 * RING_OFFSET,
+          fill: 'none',
+          stroke: '#000',
+          strokeWidth: 2,
+        })}
     </g>
   )
 }

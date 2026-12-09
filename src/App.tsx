@@ -121,9 +121,9 @@ function App() {
         </div>
         <div className="grid">
           {type === 'square' ? (
-            <SquareGrid days={month.days} showMonthMark={showMonthMark} />
+            <SquareGrid days={month.days} today={todayInTaiwan()} showMonthMark={showMonthMark} />
           ) : (
-            <HexGrid days={month.days} showMonthMark={showMonthMark} />
+            <HexGrid days={month.days} today={todayInTaiwan()} showMonthMark={showMonthMark} />
           )}
         </div>
       </div>

@@ -1,4 +1,4 @@
-import SquareCell, { SQUARE_SIDE } from './SquareCell'
+import SquareCell, { RING_OFFSET, SQUARE_SIDE } from './SquareCell'
 import type { Day } from '../lib/month'
 import { moonShape } from '../lib/moon'
 import { cellColors } from '../lib/colors'
@@ -16,15 +16,18 @@ const WEEKDAY_IMAGES = [Sun, Mon, Tue, Wed, Thu, Fri, Sat]
 // layout-square.md「排列」：格子間距同六角形（中心距 60 − 格高 54 × √3 / 2）
 const GAP = 60 - (54 * Math.sqrt(3)) / 2
 const PITCH = SQUARE_SIDE + GAP
-const STROKE = 2 // 描邊往外凸出
+// 格子外往外留的邊：今天的外圈外緣離格子邊 RING_OFFSET + 1（圈寬 2 的一半），再留 1px
+const PAD = RING_OFFSET + 2
 
 interface Props {
   days: Day[]
+  /** 今天（YYYY-MM-DD）：這一天的格子外面畫外圈 */
+  today: string
   /** 1 日的格子要不要顯示小月份數字（國曆月不顯示） */
   showMonthMark: boolean
 }
 
-export default function SquareGrid({ days, showMonthMark }: Props) {
+export default function SquareGrid({ days, today, showMonthMark }: Props) {
   const startDow = new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
   const dateRows = Math.ceil((startDow + days.length) / 7)
   const rows = 1 + dateRows // 含星期列
@@ -35,11 +38,11 @@ export default function SquareGrid({ days, showMonthMark }: Props) {
     cy: SQUARE_SIDE / 2 + row * PITCH,
   })
 
-  const w = 6 * PITCH + SQUARE_SIDE + 2 * STROKE
-  const h = (rows - 1) * PITCH + SQUARE_SIDE + 2 * STROKE
+  const w = 6 * PITCH + SQUARE_SIDE + 2 * PAD
+  const h = (rows - 1) * PITCH + SQUARE_SIDE + 2 * PAD
 
   return (
-    <svg viewBox={`${-STROKE} ${-STROKE} ${w} ${h}`} style={{ display: 'block', width: '100%', height: 'auto' }}>
+    <svg viewBox={`${-PAD} ${-PAD} ${w} ${h}`} style={{ display: 'block', width: '100%', height: 'auto' }}>
       {WEEKDAY_IMAGES.map((img, col) => {
         const { cx, cy } = center(0, col)
         return <SquareCell key={`w${col}`} cx={cx} cy={cy} image={img} />
@@ -54,6 +57,7 @@ export default function SquareGrid({ days, showMonthMark }: Props) {
             cx={cx}
             cy={cy}
             label={String(day)}
+            today={d.date === today}
             border={dark}
             light={light}
             dark={dark}

@@ -5,10 +5,10 @@ import { available, monthContaining } from './switchSystem'
 const id = (year: number, month: number, leap = false) => ({ year, month, leap })
 
 describe('切換月制：包含這一天的月', () => {
-  it('2026-12-10（農曆 2026 冬月初一）', () => {
-    expect(monthContaining('lunar', '2026-12-10')).toEqual(id(2026, 11))
-    expect(monthContaining('solar', '2026-12-10')).toEqual(id(2026, 12))
-    expect(monthContaining('earthly', '2026-12-10')).toEqual(id(2027, 1))
+  it('2026-12-09（農曆 2026 冬月初一）', () => {
+    expect(monthContaining('lunar', '2026-12-09')).toEqual(id(2026, 11))
+    expect(monthContaining('solar', '2026-12-09')).toEqual(id(2026, 12))
+    expect(monthContaining('earthly', '2026-12-09')).toEqual(id(2027, 1))
   })
 
   it('2025-12-07（大雪，地支月 2026-01 的第一天）', () => {
