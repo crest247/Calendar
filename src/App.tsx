@@ -4,6 +4,8 @@ import SquareGrid from './components/SquareGrid'
 import { parseTypeParam } from './lib/typeParam'
 import { parseSystemParam, type MonthSystem } from './lib/systemParam'
 import MonthTitle from './components/MonthTitle'
+import YearTitle from './components/YearTitle'
+import { shiftYear, yearLabel } from './lib/year'
 import Legend from './components/Legend'
 import { lunarDate, lunarMonth, nextMonth, prevMonth } from './lib/lunar'
 import { nextSolarMonth, prevSolarMonth, solarAvailable } from './lib/solar'
@@ -87,12 +89,19 @@ function App() {
   const month = { lunar: buildMonth, solar: buildSolarMonth, earthly: buildEarthlyMonth }[system](id)!
   const label = { lunar: MONTH_CHARS[month.month - 1], solar: String(month.month), earthly: EARTHLY_CHARS[month.month - 1] }[system]
   const showMonthMark = system !== 'solar'
+  const prevYear = shiftYear(id, -1)
+  const nextYear = shiftYear(id, 1)
 
   return (
     <div className="page">
       <div className={`layout layout-${type}`}>
-        {/* 左欄：月份大字 + 圖例 */}
+        {/* 左欄：年份 + 月份大字 + 圖例 */}
         <div className="side">
+          <YearTitle
+            label={yearLabel(system, month)}
+            onPrev={available(system, prevYear) ? () => go(prevYear) : undefined}
+            onNext={available(system, nextYear) ? () => go(nextYear) : undefined}
+          />
           <MonthTitle
             label={label}
             leap={month.leap}

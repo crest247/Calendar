@@ -65,6 +65,35 @@ body {
   margin-top: 1.1em;
 }
 
+/* 年份：月份大字上方一列，字級同圖例；兩側是上一年、下一年按鈕 */
+.year-title {
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.year-nav {
+  font: inherit;
+  line-height: 1;
+  color: #999;
+  background: none;
+  border: none;
+  padding: 0 0.3em;
+  cursor: pointer;
+}
+
+.year-nav:disabled {
+  color: #e4e4e4;
+  cursor: default;
+}
+
+/* 固定寬度，「2026年」和「丙午年」切換時箭頭不移動 */
+.year-label {
+  min-width: 3.5em;
+  text-align: center;
+}
+
 /* 月份大字：字級固定，不隨日期區縮放；兩側是上一月、下一月按鈕 */
 .month-title {
   display: flex;
@@ -136,7 +165,8 @@ body {
     font-size: calc(100cqw * 48 / 900);
   }
 
-  .legend {
+  .legend,
+  .year-title {
     font-size: calc(100cqw * 24 / 900);
   }
 }
@@ -152,9 +182,19 @@ body {
     display: contents;
   }
 
+  .year-title,
   .month-title,
   .legend {
     justify-self: center;
+  }
+
+  /* 年份在最上面 */
+  .year-title {
+    order: 0;
+  }
+
+  .year-nav {
+    min-width: 44px;
   }
 
   /* 手機：大字 56px、箭頭 28px，按鈕寬至少 44px（好點） */
