@@ -31,8 +31,7 @@ interface Props {
 
 export default function SquareGrid({ days, anchor, onPick, showMonthMark }: Props) {
   const startDow = new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
-  const dateRows = Math.ceil((startDow + days.length) / 7)
-  const rows = 1 + dateRows // 含星期列
+  const rows = 1 + 6 // 星期列 + 最多 6 排日期；排數少時下方留白，高度固定
 
   // 第 row 排（0 = 星期列）第 col 欄的格子中心
   const center = (row: number, col: number) => ({
