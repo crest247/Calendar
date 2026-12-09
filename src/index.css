@@ -123,6 +123,11 @@ body {
     align-content: center;
   }
 
+  /* 正方形版：日期區最高 7 排（含星期列），長寬比 1:1 → W 上限 = 可用高度 × 1.5 */
+  .layout-square {
+    max-width: calc((100dvh - 48px) * 1.5 + 48px);
+  }
+
   .month-char {
     font-size: calc(100cqw * 96 / 900);
   }

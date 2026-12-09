@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import HexGrid from './components/HexGrid'
+import SquareGrid from './components/SquareGrid'
+import { parseTypeParam } from './lib/typeParam'
 import MonthTitle from './components/MonthTitle'
 import Legend from './components/Legend'
 import { lunarDate, lunarMonth, nextMonth, prevMonth } from './lib/lunar'
@@ -30,22 +32,35 @@ function monthFromUrl(): MonthId {
   if (available(id)) return id
   const { year, month, leap } = lunarDate(todayInTaiwan())!
   const today = { year, month, leap }
-  if (params.has('m')) history.replaceState(null, '', `?m=${monthKey(today)}`)
+  if (params.has('m')) history.replaceState(null, '', urlWithMonth(today))
   return today
 }
 
+/** 目前網址換掉 ?m=，其他參數（例如 type）保留 */
+function urlWithMonth(to: MonthId) {
+  const params = new URLSearchParams(location.search)
+  params.set('m', monthKey(to))
+  return `?${params}`
+}
+
+const typeFromUrl = () => parseTypeParam(new URLSearchParams(location.search).get('type'))
+
 function App() {
   const [id, setId] = useState(monthFromUrl)
+  const [type, setType] = useState(typeFromUrl)
 
   // 瀏覽器上一頁、下一頁
   useEffect(() => {
-    const onPop = () => setId(monthFromUrl())
+    const onPop = () => {
+      setId(monthFromUrl())
+      setType(typeFromUrl())
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
   const go = (to: MonthId) => {
-    history.pushState(null, '', `?m=${monthKey(to)}`)
+    history.pushState(null, '', urlWithMonth(to))
     setId(to)
   }
 
@@ -55,7 +70,7 @@ function App() {
 
   return (
     <div className="page">
-      <div className="layout">
+      <div className={`layout layout-${type}`}>
         {/* 左欄：月份大字 + 圖例 */}
         <div className="side">
           <MonthTitle
@@ -67,7 +82,7 @@ function App() {
           <Legend events={month.events} periods={month.periods} />
         </div>
         <div className="grid">
-          <HexGrid days={month.days} />
+          {type === 'square' ? <SquareGrid days={month.days} /> : <HexGrid days={month.days} />}
         </div>
       </div>
     </div>
