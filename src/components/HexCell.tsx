@@ -59,7 +59,6 @@ export default function HexCell({ x, y, label, border, light = '#c9c9c9', dark =
 
   return (
     <g transform={`translate(${x} ${y})`}>
-      {border && <polygon points={HEX_POINTS} fill="none" stroke={border} strokeWidth={4} />}
       <polygon points={HEX_POINTS} fill={light} />
       {moon && (
         <>
@@ -79,6 +78,8 @@ export default function HexCell({ x, y, label, border, light = '#c9c9c9', dark =
         </>
       )}
       {!moon && text(dark)}
+      {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
+      {border && <polygon points={HEX_POINTS} fill="none" stroke={border} strokeWidth={4} />}
     </g>
   )
 }

@@ -62,7 +62,6 @@ export default function SquareCell({ x, y, label, border, light = '#c9c9c9', dar
 
   return (
     <g transform={`translate(${x} ${y})`}>
-      {border && rect({ fill: 'none', stroke: border, strokeWidth: 4 })}
       {rect({ fill: light })}
       {moon && (
         <>
@@ -80,6 +79,8 @@ export default function SquareCell({ x, y, label, border, light = '#c9c9c9', dar
         </>
       )}
       {!moon && text(dark)}
+      {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
+      {border && rect({ fill: 'none', stroke: border, strokeWidth: 4 })}
     </g>
   )
 }
