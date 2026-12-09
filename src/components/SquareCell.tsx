@@ -38,7 +38,7 @@ export default function SquareCell({ cx, cy, label, border, light = '#c9c9c9', d
   // 圓心在格子中心、r = 27 的 54×54 方框 → 放大 K 倍
   const moonTransform = `translate(${-R} ${-R}) scale(${K})`
 
-  // 字級與基線沿用六角形（基線相對格子中心：數字 +7.75、小月份數字 −10）
+  // 字級與基線和六角形相同（六角形基線 34.75 / 14，圓心 27 → 相對格子中心：數字 +7.75、小月份數字 −13）
   const text = (fill: string) => (
     <>
       {label && (
@@ -47,7 +47,7 @@ export default function SquareCell({ cx, cy, label, border, light = '#c9c9c9', d
         </text>
       )}
       {monthMark && (
-        <text x={0} y={-10} textAnchor="middle" fontFamily="Oxanium" fontSize={10} fontWeight={700} fill={fill}>
+        <text x={0} y={-13} textAnchor="middle" fontFamily="Oxanium" fontSize={12} fontWeight={700} fill={fill}>
           {monthMark}
         </text>
       )}
