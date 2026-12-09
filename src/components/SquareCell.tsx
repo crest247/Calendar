@@ -2,12 +2,12 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 
-// layout-square.md「格子大小」：正方形邊長 54，外接圓 r = 54 / √2
-export const SQUARE_SIDE = 54
+// layout-square.md「格子大小」：正方形邊長 = 六角形的格高 54 × √3 / 2，外接圓 r = 邊長 / √2
+export const SQUARE_SIDE = (54 * Math.sqrt(3)) / 2
 const HALF = SQUARE_SIDE / 2
-// moonPath、星期圖片都是以 r = 27、54×54 的方框畫的，放大 √2 倍剛好是外接圓
-const K = Math.SQRT2
-const R = 27 * K
+// moonPath、星期圖片都是以 r = 27、54×54 的方框畫的，放大 K 倍剛好是外接圓
+const R = SQUARE_SIDE / Math.SQRT2
+const K = R / 27
 
 interface Props {
   /** 格子中心 */
@@ -35,7 +35,7 @@ export default function SquareCell({ cx, cy, label, border, light = '#c9c9c9', d
   const rect = (props: React.SVGProps<SVGRectElement>) => (
     <rect x={-HALF} y={-HALF} width={SQUARE_SIDE} height={SQUARE_SIDE} {...props} />
   )
-  // 圓心在格子中心、r = 27 的 54×54 方框 → 放大 √2 倍
+  // 圓心在格子中心、r = 27 的 54×54 方框 → 放大 K 倍
   const moonTransform = `translate(${-R} ${-R}) scale(${K})`
 
   // 字級與基線沿用六角形（基線相對格子中心：數字 +7.75、小月份數字 −10）
