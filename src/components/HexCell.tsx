@@ -20,7 +20,7 @@ interface Props {
   x: number
   y: number
   label?: string
-  /** 今天：外面多畫一圈黑色外圈 */
+  /** 今天：外面多畫一圈外圈，顏色同格子的深色 */
   today?: boolean
   /** 外框顏色（外側 2px） */
   border?: string
@@ -93,7 +93,7 @@ export default function HexCell({ x, y, label, today, border, light = '#c9c9c9',
       {!moon && text(dark)}
       {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
       {border && <polygon points={HEX_POINTS} fill="none" stroke={border} strokeWidth={2} />}
-      {today && <polygon points={HEX_RING_POINTS} fill="none" stroke="#000" strokeWidth={2} />}
+      {today && <polygon points={HEX_RING_POINTS} fill="none" stroke={dark} strokeWidth={2} />}
     </g>
   )
 }

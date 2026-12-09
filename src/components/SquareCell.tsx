@@ -17,7 +17,7 @@ interface Props {
   cx: number
   cy: number
   label?: string
-  /** 今天：外面多畫一圈黑色外圈 */
+  /** 今天：外面多畫一圈外圈，顏色同格子的深色 */
   today?: boolean
   /** 外框顏色（以格子邊緣為中線，寬 2px） */
   border?: string
@@ -98,7 +98,7 @@ export default function SquareCell({ cx, cy, label, today, border, light = '#c9c
           width: SQUARE_SIDE + 2 * RING_OFFSET,
           height: SQUARE_SIDE + 2 * RING_OFFSET,
           fill: 'none',
-          stroke: '#000',
+          stroke: dark,
           strokeWidth: 2,
         })}
     </g>
