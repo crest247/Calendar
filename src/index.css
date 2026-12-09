@@ -65,6 +65,47 @@ body {
   margin-top: 1.1em;
 }
 
+/* 切換按鈕：左欄最上面，兩組分段按鈕（月制、版面），字級同圖例 */
+.switcher {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.8em;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.switch-group {
+  display: flex;
+}
+
+.switch-btn {
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 1px solid #999;
+  padding: 0.3em 0.7em;
+  margin-left: -1px;
+  cursor: pointer;
+}
+
+.switch-btn:first-child {
+  margin-left: 0;
+  border-radius: 0.4em 0 0 0.4em;
+}
+
+.switch-btn:last-child {
+  border-radius: 0 0.4em 0.4em 0;
+}
+
+/* 目前選的：反白 */
+.switch-btn[aria-pressed='true'] {
+  color: #fff;
+  background: #000;
+  border-color: #000;
+}
+
 /* 年份：月份大字上方一列，字級同圖例；兩側是上一年、下一年按鈕 */
 .year-title {
   display: flex;
@@ -166,6 +207,7 @@ body {
   }
 
   .legend,
+  .switcher,
   .year-title {
     font-size: calc(100cqw * 24 / 900);
   }
@@ -188,7 +230,27 @@ body {
     justify-self: center;
   }
 
-  /* 年份在最上面 */
+  /* 切換按鈕在最上面，兩組各一排、撐滿寬度、每顆等寬；年份列接在後面 */
+  .switcher {
+    order: -1;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 480px;
+    padding: 0 12px;
+    margin-bottom: 0.5em;
+    font-size: 16px;
+  }
+
+  .switch-group {
+    width: 100%;
+  }
+
+  .switch-btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* 年份在切換按鈕下面 */
   .year-title {
     order: 0;
   }

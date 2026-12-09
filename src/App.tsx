@@ -1,29 +1,20 @@
 import { useEffect, useState } from 'react'
 import HexGrid from './components/HexGrid'
 import SquareGrid from './components/SquareGrid'
-import { parseTypeParam } from './lib/typeParam'
+import { parseTypeParam, type LayoutType } from './lib/typeParam'
 import { parseSystemParam, type MonthSystem } from './lib/systemParam'
 import MonthTitle from './components/MonthTitle'
 import YearTitle from './components/YearTitle'
 import { shiftYear, yearLabel } from './lib/year'
 import Legend from './components/Legend'
-import { lunarDate, lunarMonth, nextMonth, prevMonth } from './lib/lunar'
-import { nextSolarMonth, prevSolarMonth, solarAvailable } from './lib/solar'
-import { earthlyAvailable, earthlyMonthOf, nextEarthlyMonth, prevEarthlyMonth } from './lib/earthly'
+import { lunarDate, nextMonth, prevMonth } from './lib/lunar'
+import { nextSolarMonth, prevSolarMonth } from './lib/solar'
+import { earthlyMonthOf, nextEarthlyMonth, prevEarthlyMonth } from './lib/earthly'
+import { available, monthContaining } from './lib/switchSystem'
+import Switcher from './components/Switcher'
 import { buildEarthlyMonth, buildMonth, buildSolarMonth } from './lib/month'
 import { EARTHLY_CHARS, MONTH_CHARS } from './lib/monthChars'
 import { monthKey, parseMonthParam, type MonthId } from './lib/monthParam'
-
-// 只支援 2025 年農曆五月（含）以後（design.md「適用範圍」）
-const MIN_FIRST = lunarMonth({ year: 2025, month: 5, leap: false })!.first
-
-function available(system: MonthSystem, id: MonthId | null): id is MonthId {
-  if (id === null) return false
-  if (system === 'solar') return solarAvailable(id)
-  if (system === 'earthly') return earthlyAvailable(id)
-  const lm = lunarMonth(id)
-  return lm !== null && lm.first >= MIN_FIRST
-}
 
 /** 台灣時間的今天 YYYY-MM-DD */
 function todayInTaiwan() {
@@ -52,12 +43,14 @@ function monthFromUrl(system: MonthSystem): MonthId {
   return today
 }
 
-/** 目前網址換掉 ?m=，其他參數（例如 type、system）保留 */
-function urlWithMonth(to: MonthId) {
+/** 目前網址換掉指定的參數，其他參數保留 */
+function urlWith(changes: Record<string, string>) {
   const params = new URLSearchParams(location.search)
-  params.set('m', monthKey(to))
+  for (const [key, value] of Object.entries(changes)) params.set(key, value)
   return `?${params}`
 }
+
+const urlWithMonth = (to: MonthId) => urlWith({ m: monthKey(to) })
 
 const typeFromUrl = () => parseTypeParam(new URLSearchParams(location.search).get('type'))
 const systemFromUrl = () => parseSystemParam(new URLSearchParams(location.search).get('system'))
@@ -92,11 +85,27 @@ function App() {
   const prevYear = shiftYear(id, -1)
   const nextYear = shiftYear(id, 1)
 
+  const switchType = (t: LayoutType) => {
+    if (t === type) return
+    history.pushState(null, '', urlWith({ type: t }))
+    setType(t)
+  }
+
+  // 換月制：跳到新月制裡包含目前這個月第一天的月
+  const switchSystem = (s: MonthSystem) => {
+    if (s === system) return
+    const to = monthContaining(s, month.days[0].date)
+    history.pushState(null, '', urlWith({ system: s, m: monthKey(to) }))
+    setSystem(s)
+    setId(to)
+  }
+
   return (
     <div className="page">
       <div className={`layout layout-${type}`}>
-        {/* 左欄：年份 + 月份大字 + 圖例 */}
+        {/* 左欄：切換按鈕 + 年份 + 月份大字 + 圖例 */}
         <div className="side">
+          <Switcher system={system} type={type} onSystem={switchSystem} onType={switchType} />
           <YearTitle
             label={yearLabel(system, month)}
             onPrev={available(system, prevYear) ? () => go(prevYear) : undefined}
