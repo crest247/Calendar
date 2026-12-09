@@ -27,6 +27,7 @@ function slot(row: number, i: number) {
 }
 
 // 日期區範圍：格子 x 187～553、y 57～約 407.4，再加上描邊凸出（尖角約 2.3px、邊 2px）
+// 到第 5 排日期的上排（最多 31 天）；32 天會用到第 5 排的下排，高度多 ROW_OFFSET
 const VIEW = { x: 184, y: 57, w: 556 - 184, h: 410 - 57 }
 
 interface Props {
@@ -36,9 +37,11 @@ interface Props {
 }
 
 export default function HexGrid({ days, showMonthMark }: Props) {
+  const h = VIEW.h + (days.length > 31 ? ROW_OFFSET : 0)
+
   return (
     <svg
-      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${h}`}
       style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       {/* 星期列：第 i 格 = 第 i 天的星期（從初一的星期開始輪） */}
