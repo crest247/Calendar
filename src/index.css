@@ -157,6 +157,16 @@ body {
     justify-self: center;
   }
 
+  /* 手機：大字 56px、箭頭 28px，按鈕寬至少 44px（好點） */
+  .month-char {
+    font-size: 56px;
+  }
+
+  .month-nav {
+    font-size: 28px;
+    min-width: 44px;
+  }
+
   .month-title {
     order: 1;
   }
