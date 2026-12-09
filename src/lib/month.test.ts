@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { nextMonth } from './lunar'
-import { buildMonth, type MonthPeriod } from './month'
+import { buildMonth, buildSolarMonth, type MonthPeriod } from './month'
 import type { MonthId } from './monthParam'
 
 /** 從某個農曆月起連續 n 個月的所有期間（同一段連假在多個月出現只算一次） */
@@ -50,5 +50,23 @@ describe('連假', () => {
   test('2042 中秋＝教師節：9/26～9/29，簡稱依日期先後', () => {
     const list = buildMonth({ year: 2042, month: 8, leap: false })!.periods.map(brief)
     expect(list).toContain('2042-09-26～2042-09-29 教師中秋連假 黃')
+  })
+})
+
+describe('國曆月', () => {
+  test('2026-02：28 天，從 2/1 到 2/28，有春節與連假', () => {
+    const m = buildSolarMonth({ year: 2026, month: 2, leap: false })!
+    expect(m.days.length).toBe(28)
+    expect(m.days[0].date).toBe('2026-02-01')
+    expect(m.days[27].date).toBe('2026-02-28')
+    expect(m.events.some((e) => e.date === '2026-02-17' && e.name === '春節')).toBe(true)
+    expect(m.periods.map(brief)).toContain('2026-02-14～2026-02-22 春節連假 橙')
+  })
+
+  test('超出範圍或閏月 → null；邊界 2025-06、2100-12 可以建', () => {
+    expect(buildSolarMonth({ year: 2025, month: 5, leap: false })).toBeNull()
+    expect(buildSolarMonth({ year: 2026, month: 1, leap: true })).toBeNull()
+    expect(buildSolarMonth({ year: 2025, month: 6, leap: false })!.days.length).toBe(30)
+    expect(buildSolarMonth({ year: 2100, month: 12, leap: false })!.days.length).toBe(31)
   })
 })

@@ -1,4 +1,5 @@
-// 網址參數 ?m=：YYYY-MM（月份兩位數），閏月後面加大寫 L，例：2026-11、2025-06L
+// 網址參數 ?m=：YYYY-MM（月份兩位數），農曆閏月後面加大寫 L，例：2026-11、2025-06L
+// 國曆月（system=solar）沒有閏月，帶 L 算不合法（solarAvailable 擋掉）
 
 export interface MonthId {
   year: number

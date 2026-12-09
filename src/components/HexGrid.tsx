@@ -31,9 +31,11 @@ const VIEW = { x: 184, y: 57, w: 556 - 184, h: 410 - 57 }
 
 interface Props {
   days: Day[]
+  /** 1 日的格子要不要顯示小月份數字（國曆月不顯示） */
+  showMonthMark: boolean
 }
 
-export default function HexGrid({ days }: Props) {
+export default function HexGrid({ days, showMonthMark }: Props) {
   return (
     <svg
       viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
@@ -60,7 +62,7 @@ export default function HexGrid({ days }: Props) {
             light={light}
             dark={dark}
             moon={moonShape(d.date)}
-            monthMark={day === 1 ? String(Number(d.date.slice(5, 7))) : undefined}
+            monthMark={showMonthMark && day === 1 ?String(Number(d.date.slice(5, 7))) : undefined}
           />
         )
       })}

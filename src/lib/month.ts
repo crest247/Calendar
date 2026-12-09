@@ -3,6 +3,7 @@ import type { Hue } from './colors'
 import { holidayReasons, lunarFestivalsIn, solarFestivals } from './holidays'
 import { lunarMonth, solarTerms } from './lunar'
 import type { MonthId } from './monthParam'
+import { solarAvailable, solarMonth } from './solar'
 
 export interface Day {
   /** 國曆日期 YYYY-MM-DD */
@@ -46,13 +47,23 @@ function dayHue(festivals: number, terms: number, off: boolean): Hue {
   return off ? '綠' : '青'
 }
 
-/** 期間目前只有連假；特殊活動之後再加 */
+/** 農曆月；期間目前只有連假，特殊活動之後再加 */
 export function buildMonth(id: MonthId): MonthData | null {
   const lm = lunarMonth(id)
-  if (!lm) return null
+  return lm ? { ...id, ...buildRange(lm.first, lm.length) } : null
+}
 
-  const start = Date.parse(`${lm.first}T00:00:00Z`)
-  const dates = Array.from({ length: lm.length }, (_, i) => new Date(start + i * DAY_MS))
+/** 國曆月（?m=YYYY-MM 就是國曆幾年幾月）；超出範圍回 null */
+export function buildSolarMonth(id: MonthId): MonthData | null {
+  if (!solarAvailable(id)) return null
+  const sm = solarMonth(id)
+  return { ...id, ...buildRange(sm.first, sm.length) }
+}
+
+/** 從 first 起連續 length 天的格子顏色、圖例 */
+function buildRange(firstDate: string, length: number): Omit<MonthData, keyof MonthId> {
+  const start = Date.parse(`${firstDate}T00:00:00Z`)
+  const dates = Array.from({ length }, (_, i) => new Date(start + i * DAY_MS))
   const firstYear = dates[0].getUTCFullYear()
   const lastYear = dates[dates.length - 1].getUTCFullYear()
 
@@ -102,7 +113,7 @@ export function buildMonth(id: MonthId): MonthData | null {
     (p) => p.end >= first && p.start <= last,
   )
 
-  return { ...id, days, events, periods }
+  return { days, events, periods }
 }
 
 function addDays(date: string, n: number) {

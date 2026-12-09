@@ -2,17 +2,21 @@ import { useEffect, useState } from 'react'
 import HexGrid from './components/HexGrid'
 import SquareGrid from './components/SquareGrid'
 import { parseTypeParam } from './lib/typeParam'
+import { parseSystemParam, type MonthSystem } from './lib/systemParam'
 import MonthTitle from './components/MonthTitle'
 import Legend from './components/Legend'
 import { lunarDate, lunarMonth, nextMonth, prevMonth } from './lib/lunar'
-import { buildMonth } from './lib/month'
+import { nextSolarMonth, prevSolarMonth, solarAvailable } from './lib/solar'
+import { buildMonth, buildSolarMonth } from './lib/month'
+import { MONTH_CHARS } from './lib/monthChars'
 import { monthKey, parseMonthParam, type MonthId } from './lib/monthParam'
 
 // 只支援 2025 年農曆五月（含）以後（design.md「適用範圍」）
 const MIN_FIRST = lunarMonth({ year: 2025, month: 5, leap: false })!.first
 
-function available(id: MonthId | null): id is MonthId {
+function available(system: MonthSystem, id: MonthId | null): id is MonthId {
   if (id === null) return false
+  if (system === 'solar') return solarAvailable(id)
   const lm = lunarMonth(id)
   return lm !== null && lm.first >= MIN_FIRST
 }
@@ -22,21 +26,28 @@ function todayInTaiwan() {
   return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10)
 }
 
+/** 今天所在的月（農曆月或國曆月） */
+function currentMonth(system: MonthSystem): MonthId {
+  const today = todayInTaiwan()
+  if (system === 'solar') return { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)), leap: false }
+  const { year, month, leap } = lunarDate(today)!
+  return { year, month, leap }
+}
+
 /**
- * 網址 ?m= 指定的月份；沒有 ?m= → 今天所在的農曆月；
- * ?m= 不合法或超出範圍 → 網址重新導向到今天所在的農曆月
+ * 網址 ?m= 指定的月份；沒有 ?m= → 今天所在的月；
+ * ?m= 不合法或超出範圍 → 網址重新導向到今天所在的月
  */
-function monthFromUrl(): MonthId {
+function monthFromUrl(system: MonthSystem): MonthId {
   const params = new URLSearchParams(location.search)
   const id = parseMonthParam(params.get('m'))
-  if (available(id)) return id
-  const { year, month, leap } = lunarDate(todayInTaiwan())!
-  const today = { year, month, leap }
+  if (available(system, id)) return id
+  const today = currentMonth(system)
   if (params.has('m')) history.replaceState(null, '', urlWithMonth(today))
   return today
 }
 
-/** 目前網址換掉 ?m=，其他參數（例如 type）保留 */
+/** 目前網址換掉 ?m=，其他參數（例如 type、system）保留 */
 function urlWithMonth(to: MonthId) {
   const params = new URLSearchParams(location.search)
   params.set('m', monthKey(to))
@@ -44,15 +55,19 @@ function urlWithMonth(to: MonthId) {
 }
 
 const typeFromUrl = () => parseTypeParam(new URLSearchParams(location.search).get('type'))
+const systemFromUrl = () => parseSystemParam(new URLSearchParams(location.search).get('system'))
 
 function App() {
-  const [id, setId] = useState(monthFromUrl)
+  const [system, setSystem] = useState(systemFromUrl)
+  const [id, setId] = useState(() => monthFromUrl(system))
   const [type, setType] = useState(typeFromUrl)
 
   // 瀏覽器上一頁、下一頁
   useEffect(() => {
     const onPop = () => {
-      setId(monthFromUrl())
+      const s = systemFromUrl()
+      setSystem(s)
+      setId(monthFromUrl(s))
       setType(typeFromUrl())
     }
     window.addEventListener('popstate', onPop)
@@ -64,9 +79,10 @@ function App() {
     setId(to)
   }
 
-  const prev = prevMonth(id)
-  const next = nextMonth(id)
-  const month = buildMonth(id)!
+  const solar = system === 'solar'
+  const prev = solar ? prevSolarMonth(id) : prevMonth(id)
+  const next = solar ? nextSolarMonth(id) : nextMonth(id)
+  const month = (solar ? buildSolarMonth(id) : buildMonth(id))!
 
   return (
     <div className="page">
@@ -74,15 +90,19 @@ function App() {
         {/* 左欄：月份大字 + 圖例 */}
         <div className="side">
           <MonthTitle
-            month={month.month}
+            label={solar ? String(month.month) : MONTH_CHARS[month.month - 1]}
             leap={month.leap}
-            onPrev={available(prev) ? () => go(prev) : undefined}
-            onNext={available(next) ? () => go(next) : undefined}
+            onPrev={available(system, prev) ? () => go(prev) : undefined}
+            onNext={available(system, next) ? () => go(next) : undefined}
           />
           <Legend events={month.events} periods={month.periods} />
         </div>
         <div className="grid">
-          {type === 'square' ? <SquareGrid days={month.days} /> : <HexGrid days={month.days} />}
+          {type === 'square' ? (
+            <SquareGrid days={month.days} showMonthMark={!solar} />
+          ) : (
+            <HexGrid days={month.days} showMonthMark={!solar} />
+          )}
         </div>
       </div>
     </div>
