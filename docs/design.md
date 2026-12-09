@@ -7,6 +7,7 @@
 | design.md（本檔） | 適用範圍、顏色、節日與節氣、放假判定、月相資料來源、字型、星期圖片、圖例、連假、響應式的外層排列、遠期計畫 |
 | [calendar-systems.md](calendar-systems.md) | 月制：農曆日期（資料來源與資料檔）、月份大字、月份切換（網址參數） |
 | [layout-hexagon.md](layout-hexagon.md) | 六角形：日期區排列與座標、描邊、格子內數字、月相的角度換算與圖形、星期圖片裁切、日期區 SVG 縮放 |
+| [layout-square.md](layout-square.md) | 正方形：格子大小、日期區排列、描邊、格子內數字、月相、星期圖片裁切、響應式 |
 
 ## 適用範圍
 
