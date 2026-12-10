@@ -6,8 +6,10 @@ export default function WeekdayText({ x, y, text }: { x: number; y: number; text
   return (
     <>
       {/* 陰影用 SVG 的 filter：Safari 不一定支援 SVG 元素上的 CSS filter */}
+      {/* 疊兩層：單層模糊後太淡 */}
       <filter id={shadow} x="-50%" y="-50%" width="200%" height="200%">
-        <feDropShadow dx={0} dy={0} stdDeviation={2} floodColor="#000" floodOpacity={0.55} />
+        <feDropShadow dx={0} dy={0} stdDeviation={2} floodColor="#000" floodOpacity={0.9} />
+        <feDropShadow dx={0} dy={0} stdDeviation={2} floodColor="#000" floodOpacity={0.9} />
       </filter>
       <text
         x={x}
