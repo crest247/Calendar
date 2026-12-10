@@ -1,4 +1,4 @@
-// calendar-systems.md「切換按鈕」：月制是膠囊，版面是兩個圖示
+// calendar-systems.md「切換按鈕」：月制、版面都是膠囊開關，版面用圖示
 import type { MonthSystem } from '../lib/systemParam'
 import type { LayoutType } from '../lib/typeParam'
 
@@ -31,11 +31,11 @@ export default function Switcher({ system, type, onSystem, onType }: Props) {
           </button>
         ))}
       </div>
-      <div className="type-icons" role="group" aria-label="版面">
+      <div className="pill" role="group" aria-label="版面">
         {TYPES.map((o) => (
           <button
             key={o.value}
-            className="icon-btn"
+            className="pill-btn icon-btn"
             aria-label={o.label}
             aria-pressed={o.value === type}
             onClick={() => onType(o.value)}

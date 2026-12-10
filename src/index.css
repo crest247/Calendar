@@ -187,26 +187,17 @@ body {
   border-color: #ddd;
 }
 
-/* 版面：兩個圖示，目前選的填深色 */
-.type-icons {
-  display: flex;
-  gap: 0.6em;
-}
-
+/* 版面膠囊：放圖示，目前選的圖示填深色；高度和月制膠囊一樣 */
 .icon-btn {
-  font: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  padding: 0.1em 0.45em;
 }
 
 .icon-btn svg {
-  width: 1.5em;
-  height: 1.5em;
+  width: 1.2em;
+  height: 1.2em;
   fill: none;
   stroke: #bbb;
   stroke-width: 2;
