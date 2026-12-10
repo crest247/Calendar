@@ -2,15 +2,15 @@ import { useId } from 'react'
 
 // 疊在星期圖片中央的字（design.md「星期圖片」），兩種版面共用；x、y 是格子中心
 
-// 陰影色：各星球圖同色系的深色
+// 陰影色：取自各星球 SVG 的深色（二、四是圖裡原色，其餘由圖裡的顏色壓深）
 const SHADOW_COLORS: Record<string, string> = {
-  日: '#8a4300',
-  一: '#34434f',
-  二: '#6b140d',
-  三: '#4a3a28',
-  四: '#6e2c0c',
-  五: '#7a521c',
-  六: '#625214',
+  日: '#a84400',
+  一: '#55554f',
+  二: '#6f2f1b',
+  三: '#4a413a',
+  四: '#7f4a32',
+  五: '#8a6a22',
+  六: '#6e5228',
 }
 
 export default function WeekdayText({ x, y, text }: { x: number; y: number; text: string }) {
