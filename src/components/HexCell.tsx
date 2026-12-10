@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
+import WeekdayText from './WeekdayText'
 
 // 平頂六邊形，放在 54×54 的方框內（頂點取自範例 SVG）
 export const HEX_POINTS = '13.5,3.6173 40.5,3.6173 54,27 40.5,50.3827 13.5,50.3827 0,27'
@@ -33,7 +34,7 @@ interface Props {
   moon?: MoonShape
   /** 國曆 1 號格子上的小月份數字 */
   monthMark?: string
-  /** 星期圖片：有的話只畫圖（六邊形裁切），不畫底色 */
+  /** 星期圖片：有的話只畫圖（六邊形裁切）和中央的星期字（label），不畫底色 */
   image?: string
 }
 
@@ -68,6 +69,7 @@ export default function HexCell({ x, y, label, anchor, onClick, border, light = 
           </clipPath>
         </defs>
         <image href={image} width={54} height={54} clipPath={`url(#${hexClip})`} />
+        {label && <WeekdayText x={27} y={27} text={label} />}
       </g>
     )
   }

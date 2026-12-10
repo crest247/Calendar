@@ -1,4 +1,5 @@
 import SquareCell, { RING_OFFSET, SQUARE_SIDE } from './SquareCell'
+import { WEEKDAY_CHARS } from '../lib/weekday'
 import type { Day } from '../lib/month'
 import { moonShape } from '../lib/moon'
 import { cellColors } from '../lib/colors'
@@ -46,7 +47,7 @@ export default function SquareGrid({ days, anchor, onPick, showMonthMark }: Prop
     <svg viewBox={`${-PAD} ${-PAD} ${w} ${h}`} style={{ display: 'block', width: '100%', height: 'auto' }}>
       {WEEKDAY_IMAGES.map((img, col) => {
         const { cx, cy } = center(0, col)
-        return <SquareCell key={`w${col}`} cx={cx} cy={cy} image={img} />
+        return <SquareCell key={`w${col}`} cx={cx} cy={cy} image={img} label={WEEKDAY_CHARS[col]} />
       })}
       {days.map((d, k) => {
         const { cx, cy } = center(1 + Math.floor((startDow + k) / 7), (startDow + k) % 7)

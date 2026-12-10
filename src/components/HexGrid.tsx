@@ -1,4 +1,5 @@
 import HexCell from './HexCell'
+import { WEEKDAY_CHARS } from '../lib/weekday'
 import type { Day } from '../lib/month'
 import { moonShape } from '../lib/moon'
 import { cellColors } from '../lib/colors'
@@ -52,7 +53,7 @@ export default function HexGrid({ days, anchor, onPick, showMonthMark }: Props) 
       {days.slice(0, 7).map((d, i) => {
         const { x, y } = slot(0, i)
         const weekday = new Date(`${d.date}T00:00:00Z`).getUTCDay()
-        return <HexCell key={`w${i}`} x={x} y={y} image={WEEKDAY_IMAGES[weekday]} />
+        return <HexCell key={`w${i}`} x={x} y={y} image={WEEKDAY_IMAGES[weekday]} label={WEEKDAY_CHARS[weekday]} />
       })}
       {/* 日期格：農曆日 1～30 依序 */}
       {days.map((d, k) => {
