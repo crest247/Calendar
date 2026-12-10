@@ -41,7 +41,12 @@ export default function DayInfo({ month, date, system }: Props) {
             {labeled.map((s) => (
               <Fragment key={s}>
                 <span>{LABELS[s]}</span>
-                <span>{info[s]!.text}</span>
+                {/* 一字一個 span：寬版要把字平均分散在日期欄裡 */}
+                <span className="day-date">
+                  {[...info[s]!.text].map((ch, i) => (
+                    <span key={i}>{ch}</span>
+                  ))}
+                </span>
               </Fragment>
             ))}
           </div>
