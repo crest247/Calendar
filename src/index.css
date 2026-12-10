@@ -143,10 +143,13 @@ body {
   font-size: 1.8em;
 }
 
-/* 國曆、農曆：標籤上下對齊；日期欄固定 5 字寬（含「閏」的位置），日期靠左，三種月制位置一致 */
+/*
+ * 國曆、農曆：標籤上下對齊；日期靠左，三種月制位置一致。
+ * 日期欄固定 4 字寬，置中只算這 4 字；閏月的日期多一個字，往右凸出，標籤不移動
+ */
 .day-labeled {
   display: grid;
-  grid-template-columns: auto 5em;
+  grid-template-columns: auto 4em;
   column-gap: 0.4em;
   justify-items: start;
 }
