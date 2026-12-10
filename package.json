@@ -9,12 +9,14 @@
     "lint": "oxlint",
     "test": "vitest run",
     "build:lunar": "node scripts/build-lunar-data.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "@fontsource/huninn": "^5.3.2",
     "@fontsource/oxanium": "^5.3.1",
     "astronomy-engine": "^2.1.19",
+    "gh-pages": "^6.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
