@@ -25,26 +25,33 @@ export default function DayInfo({ month, date, system }: Props) {
   const labeled = others.filter((s) => LABELS[s] && info[s])
   return (
     <div className="legend day-info" style={{ color: legendColor(info.hue) }}>
-      {big && (
-        <div className="day-big">
-          <div className="day-big-month">{big.month}</div>
-          <div className="day-big-day">{big.day}</div>
+      {/* 寬版時 day-top、day-others、day-events 不成框（照原順序往下排）；窄版才分左右 */}
+      <div className="day-top">
+        {big && (
+          <div className="day-big">
+            <div className="day-big-month">{big.month}</div>
+            <div className="day-big-day">{big.day}</div>
+          </div>
+        )}
+        <div className="day-others">
+          <div className="day-labeled">
+            {labeled.map((s) => (
+              <Fragment key={s}>
+                <span>{LABELS[s]}</span>
+                <span>{info[s]!.text}</span>
+              </Fragment>
+            ))}
+          </div>
+          {others.includes('earthly') && info.earthly && <div>{info.earthly.text}</div>}
         </div>
-      )}
-      <div className="day-labeled">
-        {labeled.map((s) => (
-          <Fragment key={s}>
-            <span>{LABELS[s]}</span>
-            <span>{info[s]!.text}</span>
-          </Fragment>
+        <div className="day-weekday">{info.weekday}</div>
+      </div>
+      {(info.events.length > 0 || info.periods.length > 0) && <div className="day-rule" />}
+      <div className="day-events">
+        {info.events.map((e) => (
+          <div key={e.name}>{e.name}</div>
         ))}
       </div>
-      {others.includes('earthly') && info.earthly && <div>{info.earthly.text}</div>}
-      <div>{info.weekday}</div>
-      {(info.events.length > 0 || info.periods.length > 0) && <div className="day-rule" />}
-      {info.events.map((e) => (
-        <div key={e.name}>{e.name}</div>
-      ))}
       {info.periods.map((p) => (
         <div key={p.start + p.name} className="day-period" style={{ color: legendColor(p.hue) }}>
           {p.name}

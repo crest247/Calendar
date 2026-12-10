@@ -119,6 +119,13 @@ body {
   white-space: nowrap;
 }
 
+/* 寬版照原順序往下排：這三層只有窄版才成框 */
+.day-top,
+.day-others,
+.day-events {
+  display: contents;
+}
+
 /* 大字日期：月在上、日在下 */
 .day-big {
   display: flex;
@@ -421,5 +428,53 @@ body {
   /* 一個連假的兩行不拆到兩欄 */
   .legend-period {
     break-inside: avoid;
+  }
+
+  /* 「這一天」：上半分左右（左：大字日期、星期；右：另外兩種曆），中間一條直線 */
+  .day-info {
+    align-self: stretch;
+    font-size: 20px;
+  }
+
+  .day-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'big others'
+      'week others';
+    align-self: stretch;
+    justify-items: center;
+  }
+
+  .day-big {
+    grid-area: big;
+  }
+
+  .day-weekday {
+    grid-area: week;
+  }
+
+  .day-others {
+    grid-area: others;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    justify-self: stretch;
+    border-left: 1px solid #e4e4e4;
+  }
+
+  /* 橫線加長；節日、節氣排成一行，放不下才換行 */
+  .day-rule {
+    align-self: stretch;
+    width: auto;
+    margin: 0.5em 20px;
+  }
+
+  .day-events {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 1em;
   }
 }
