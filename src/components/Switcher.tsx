@@ -1,4 +1,4 @@
-// calendar-systems.md「切換按鈕」：兩組分段按鈕，切換月制、版面
+// calendar-systems.md「切換按鈕」：月制是膠囊，版面是兩個圖示
 import type { MonthSystem } from '../lib/systemParam'
 import type { LayoutType } from '../lib/typeParam'
 
@@ -8,9 +8,10 @@ const SYSTEMS: { value: MonthSystem; label: string }[] = [
   { value: 'earthly', label: '地支' },
 ]
 
-const TYPES: { value: LayoutType; label: string }[] = [
-  { value: 'hexagon', label: '六邊形' },
-  { value: 'square', label: '正方形' },
+// 版面圖示不顯示字，label 只給螢幕報讀
+const TYPES: { value: LayoutType; label: string; shape: React.ReactNode }[] = [
+  { value: 'hexagon', label: '六邊形', shape: <path d="M8 4h12l6 10-6 10H8L2 14z" /> },
+  { value: 'square', label: '正方形', shape: <rect x="5" y="5" width="18" height="18" rx="2" /> },
 ]
 
 interface Props {
@@ -20,38 +21,31 @@ interface Props {
   onType: (t: LayoutType) => void
 }
 
-function Group<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: { value: T; label: string }[]
-  value: T
-  onChange: (v: T) => void
-}) {
-  return (
-    <div className="switch-group" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          className="switch-btn"
-          aria-pressed={o.value === value}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 export default function Switcher({ system, type, onSystem, onType }: Props) {
   return (
     <div className="switcher">
-      <Group label="月制" options={SYSTEMS} value={system} onChange={onSystem} />
-      <Group label="版面" options={TYPES} value={type} onChange={onType} />
+      <div className="pill" role="group" aria-label="月制">
+        {SYSTEMS.map((o) => (
+          <button key={o.value} className="pill-btn" aria-pressed={o.value === system} onClick={() => onSystem(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <div className="type-icons" role="group" aria-label="版面">
+        {TYPES.map((o) => (
+          <button
+            key={o.value}
+            className="icon-btn"
+            aria-label={o.label}
+            aria-pressed={o.value === type}
+            onClick={() => onType(o.value)}
+          >
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              {o.shape}
+            </svg>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

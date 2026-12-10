@@ -13,9 +13,9 @@ interface Props {
 
 export default function SideTabs({ value, onChange }: Props) {
   return (
-    <div className="switch-group side-tabs" role="group" aria-label="左欄內容">
+    <div className="side-tabs" role="group" aria-label="左欄內容">
       {TABS.map((t) => (
-        <button key={t.value} className="switch-btn" aria-pressed={t.value === value} onClick={() => onChange(t.value)}>
+        <button key={t.value} className="tab-btn" aria-pressed={t.value === value} onClick={() => onChange(t.value)}>
           {t.label}
         </button>
       ))}

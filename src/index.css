@@ -79,9 +79,28 @@ body {
 
 /* 頁籤字級同圖例，和月份大字之間的距離同圖例原本的上緣 */
 .side-tabs {
+  display: flex;
+  gap: 1em;
   font-size: 24px;
   line-height: 1;
   margin-top: 0.4em;
+}
+
+/* 頁籤：純文字，選中的黑字加底線 */
+.tab-btn {
+  font: inherit;
+  color: #aaa;
+  background: none;
+  border: none;
+  padding: 0.3em 0 0.4em;
+  cursor: pointer;
+}
+
+.tab-btn[aria-pressed='true'] {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
 }
 
 /* 「這一天」：全部置中，各段字級以圖例字級為基準 */
@@ -133,7 +152,7 @@ body {
   padding: 0 0.5em;
 }
 
-/* 切換按鈕：左欄最上面，兩組分段按鈕（月制、版面），字級同圖例 */
+/* 切換按鈕：左欄最上面，月制膠囊、版面圖示，字級同圖例 */
 .switcher {
   display: flex;
   flex-direction: column;
@@ -144,34 +163,59 @@ body {
   line-height: 1;
 }
 
-.switch-group {
+/* 月制：淺灰膠囊，目前選的是白底 */
+.pill {
   display: flex;
+  padding: 0.1em;
+  background: #f1f1f1;
+  border-radius: 99px;
 }
 
-.switch-btn {
+.pill-btn {
   font: inherit;
-  color: #000;
-  background: #fff;
-  border: 1px solid #999;
-  padding: 0.3em 0.7em;
-  margin-left: -1px;
+  color: #777;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  padding: 0.2em 0.7em;
   cursor: pointer;
 }
 
-.switch-btn:first-child {
-  margin-left: 0;
-  border-radius: 0.4em 0 0 0.4em;
+.pill-btn[aria-pressed='true'] {
+  color: #000;
+  background: #fff;
+  border-color: #ddd;
 }
 
-.switch-btn:last-child {
-  border-radius: 0 0.4em 0.4em 0;
+/* 版面：兩個圖示，目前選的填深色 */
+.type-icons {
+  display: flex;
+  gap: 0.6em;
 }
 
-/* 目前選的：反白 */
-.switch-btn[aria-pressed='true'] {
-  color: #fff;
-  background: #000;
-  border-color: #000;
+.icon-btn {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: #bbb;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.icon-btn[aria-pressed='true'] svg {
+  fill: #444;
+  stroke: #444;
 }
 
 /* 年份：月份大字上方一列，字級同圖例；兩側是上一年、下一年按鈕 */
@@ -293,29 +337,27 @@ body {
     display: contents;
   }
 
+  .switcher,
   .year-title,
   .month-title,
   .info {
     justify-self: center;
   }
 
-  /* 切換按鈕在最上面，兩組各一排、撐滿寬度、每顆等寬；年份列接在後面 */
+  /* 切換按鈕在最上面，置中；可點高度至少 44px */
   .switcher {
     order: -1;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 480px;
-    padding: 0 12px;
     margin-bottom: 0.5em;
     font-size: 16px;
   }
 
-  .switch-group {
-    width: 100%;
+  .pill-btn,
+  .tab-btn {
+    min-height: 44px;
   }
 
-  .switch-btn {
-    flex: 1;
+  .icon-btn {
+    min-width: 44px;
     min-height: 44px;
   }
 
