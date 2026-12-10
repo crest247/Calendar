@@ -152,14 +152,13 @@ body {
   padding: 0 0.5em;
 }
 
-/* 切換按鈕：左欄最上面，月制膠囊、版面圖示，字級同圖例 */
+/* 切換按鈕：左欄最上面，月制、版面兩個膠囊排同一列 */
 .switcher {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 0.4em;
-  margin-bottom: 0.8em;
-  font-size: 24px;
+  gap: 0.6em;
+  margin-bottom: 0.5em;
   line-height: 1;
 }
 
@@ -315,12 +314,7 @@ body {
     font-size: calc(100cqw * 18 / 900);
   }
 
-  /* 月制膠囊和版面圖示排同一列 */
   .switcher {
-    flex-direction: row;
-    justify-content: center;
-    gap: 0.6em;
-    margin-bottom: 0.5em;
     font-size: calc(100cqw * 18 / 900);
   }
 
@@ -351,7 +345,6 @@ body {
   /* 切換按鈕在最上面，置中；可點高度至少 44px */
   .switcher {
     order: -1;
-    margin-bottom: 0.5em;
     font-size: 16px;
   }
 
