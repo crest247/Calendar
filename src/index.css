@@ -291,27 +291,23 @@ body {
 
 /*
  * 寬：整塊依視窗高度縮放，放進一個畫面，上下左右留 24px，垂直置中。
- * 內容寬 W 時日期區高 = W × 2/3 × 387/381（用最高的 32 天算），所以 W 上限 = 可用高度 × 1.4767。
- * 左欄字級跟著內容寬等比例縮放：內容寬 900px 時大字 96px、箭頭 48px、圖例 24px。
+ * 兩種版面的日期區外框都是正方形，內容寬 W 時高 = W × 2/3，所以 W 上限 = 可用高度 × 1.5。
+ * 左欄字級跟著內容寬等比例縮放：內容寬 900px 時大字 64px、箭頭 48px、圖例 24px、月制和版面切換 18px。
+ * 左欄要比日期區矮（最長的月份有 16 列圖例）：切換按鈕排成一列、圖例行距 1。
  */
 @container page (width >= 768px) {
   .layout {
     container-type: inline-size;
     box-sizing: border-box;
     padding: 24px;
-    max-width: calc((100dvh - 48px) * 1.4767 + 48px);
+    max-width: calc((100dvh - 48px) * 1.5 + 48px);
     min-height: 100dvh;
     margin: 0 auto;
     align-content: center;
   }
 
-  /* 正方形版：日期區最高 7 排（含星期列），長寬比 1:1 → W 上限 = 可用高度 × 1.5 */
-  .layout-square {
-    max-width: calc((100dvh - 48px) * 1.5 + 48px);
-  }
-
   .month-char {
-    font-size: calc(100cqw * 96 / 900);
+    font-size: calc(100cqw * 64 / 900);
   }
 
   .month-nav {
@@ -319,10 +315,23 @@ body {
   }
 
   .legend,
-  .switcher,
   .side-tabs,
   .year-title {
     font-size: calc(100cqw * 24 / 900);
+  }
+
+  /* 月制膠囊和版面圖示排同一列 */
+  .switcher {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.6em;
+    margin-bottom: 0.5em;
+    font-size: calc(100cqw * 18 / 900);
+  }
+
+  .legend-events,
+  .legend-periods {
+    line-height: 1;
   }
 }
 

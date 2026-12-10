@@ -30,7 +30,7 @@ function slot(row: number, i: number) {
 // 左邊最外的格子外圈到 x ≈ 181.2、右邊到 ≈ 558.8，上下各留約 1.7px；
 // y 從 57（星期列上緣）到第 5 排日期的上排下緣的外圈（≈ 412.4）加邊 → 414（最多 31 天）；
 // 32 天會用到第 5 排的下排，高度多 ROW_OFFSET。高度一律留成 32 天的高度，天數少時下方留白
-const VIEW = { x: 179.5, y: 57, w: 381, h: 414 - 57 + ROW_OFFSET }
+const VIEW = { x: 176.5, y: 57, w: 387, h: 414 - 57 + ROW_OFFSET }
 
 interface Props {
   days: Day[]
