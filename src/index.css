@@ -471,6 +471,10 @@ body {
     margin: 0.5em 20px;
   }
 
+  .day-rule-top {
+    display: none;
+  }
+
   .day-events {
     display: flex;
     flex-wrap: wrap;

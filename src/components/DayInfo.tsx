@@ -33,6 +33,9 @@ export default function DayInfo({ month, date, system }: Props) {
             <div className="day-big-day">{big.day}</div>
           </div>
         )}
+        <div className="day-weekday">{info.weekday}</div>
+        {/* 星期下面的線只有寬版有（窄版這裡是左右分） */}
+        <div className="day-rule day-rule-top" />
         <div className="day-others">
           <div className="day-labeled">
             {labeled.map((s) => (
@@ -44,7 +47,6 @@ export default function DayInfo({ month, date, system }: Props) {
           </div>
           {others.includes('earthly') && info.earthly && <div>{info.earthly.text}</div>}
         </div>
-        <div className="day-weekday">{info.weekday}</div>
       </div>
       {(info.events.length > 0 || info.periods.length > 0) && <div className="day-rule" />}
       <div className="day-events">
