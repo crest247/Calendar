@@ -464,7 +464,7 @@ body {
     border-left: 1px solid #e4e4e4;
   }
 
-  /* 橫線加長；節日、節氣排成一行，放不下才換行 */
+  /* 橫線加長；節日、節氣、連假排成一行，放不下才換行 */
   .day-rule {
     align-self: stretch;
     width: auto;
@@ -475,6 +475,11 @@ body {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    column-gap: 1em;
+    align-items: center;
+    gap: 0.3em 1em;
+  }
+
+  .day-period {
+    margin-top: 0;
   }
 }

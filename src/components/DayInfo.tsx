@@ -51,12 +51,12 @@ export default function DayInfo({ month, date, system }: Props) {
         {info.events.map((e) => (
           <div key={e.name}>{e.name}</div>
         ))}
+        {info.periods.map((p) => (
+          <div key={p.start + p.name} className="day-period" style={{ color: legendColor(p.hue) }}>
+            {p.name}
+          </div>
+        ))}
       </div>
-      {info.periods.map((p) => (
-        <div key={p.start + p.name} className="day-period" style={{ color: legendColor(p.hue) }}>
-          {p.name}
-        </div>
-      ))}
     </div>
   )
 }
