@@ -70,37 +70,44 @@ body {
   margin-top: 1.1em;
 }
 
-/* 左欄圖例處：頁籤（本月／這一天）在上，內容在下；頁籤和內容都水平置中 */
+/* 左欄圖例處：頁籤（本月／這一天）在上，內容在下；內容水平置中 */
 .info {
   display: flex;
   flex-direction: column;
   align-items: center;
+  align-self: stretch;
 }
 
-/* 頁籤和月份大字之間空 0.4em */
+/* 頁籤排滿整欄，下面一條線；和月份大字之間空 0.4em */
 .side-tabs {
   display: flex;
-  gap: 1em;
+  align-self: stretch;
+  gap: 4px;
   font-size: 24px;
   line-height: 1;
   margin-top: 0.4em;
+  border-bottom: 1px solid #999;
 }
 
-/* 頁籤：純文字，選中的黑字加底線 */
+/* 紙本分頁：兩個等寬；沒選的淺灰底灰字，選中的白底黑字、下緣打開接到內容 */
 .tab-btn {
+  flex: 1;
   font: inherit;
-  color: #aaa;
-  background: none;
-  border: none;
+  color: #666;
+  background: #eee;
+  border: 1px solid #ddd;
+  border-bottom-color: #999;
+  border-radius: 0.45em 0.45em 0 0;
+  margin-bottom: -1px;
   padding: 0.3em 0 0.4em;
   cursor: pointer;
 }
 
 .tab-btn[aria-pressed='true'] {
   color: #000;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
+  background: #fff;
+  border-color: #999;
+  border-bottom-color: #fff;
 }
 
 /* 「這一天」：全部置中，各段字級以圖例字級為基準 */
@@ -389,8 +396,11 @@ body {
     max-width: 480px;
   }
 
+  /* 頁籤寬度同日期區 */
   .info {
     order: 3;
+    width: 100%;
+    max-width: 480px;
   }
 
   /* 頁籤字級同切換按鈕 */
