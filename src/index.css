@@ -422,12 +422,4 @@ body {
   .legend-period {
     break-inside: avoid;
   }
-
-  /* 只有一項時不分欄、置中 */
-  .legend-events:has(> :only-child),
-  .legend-periods:has(> :only-child) {
-    columns: 1;
-    width: fit-content;
-    margin-inline: auto;
-  }
 }
