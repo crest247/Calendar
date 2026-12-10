@@ -143,15 +143,16 @@ body {
   font-size: 1.8em;
 }
 
-/*
- * 國曆、農曆：標籤上下對齊，三種月制位置一致。這裡是窄版的排法（寬版在下面的寬版區塊另外設定）：
- * 日期靠左；日期欄固定 4 字寬，置中只算這 4 字；閏月的日期多一個字，往右凸出，標籤不移動
- */
+/* 國曆、農曆：標籤上下對齊，三種月制位置一致；日期欄固定 5 字寬（含「閏」），字平均分散（同節日名稱） */
 .day-labeled {
   display: grid;
-  grid-template-columns: auto 4em;
-  column-gap: 0.4em;
-  justify-items: start;
+  grid-template-columns: auto 5em;
+  column-gap: 0.2em;
+}
+
+.day-date {
+  display: flex;
+  justify-content: space-evenly;
 }
 
 /* 日期和節日之間的分隔線 */
@@ -338,18 +339,6 @@ body {
   .legend-events,
   .legend-periods {
     line-height: 1;
-  }
-
-  /* 「這一天」的國曆、農曆日期：欄寬 5 字（含「閏」），字平均分散（同節日名稱），前綴間距 0.2em */
-  .day-labeled {
-    grid-template-columns: auto 5em;
-    column-gap: 0.2em;
-    justify-items: stretch;
-  }
-
-  .day-date {
-    display: flex;
-    justify-content: space-evenly;
   }
 }
 
