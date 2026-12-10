@@ -70,6 +70,69 @@ body {
   margin-top: 1.1em;
 }
 
+/* 左欄圖例處：頁籤（本月／這一天）在上，內容在下；頁籤和內容都水平置中 */
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 頁籤字級同圖例，和月份大字之間的距離同圖例原本的上緣 */
+.side-tabs {
+  font-size: 24px;
+  line-height: 1;
+  margin-top: 0.4em;
+}
+
+/* 「這一天」：全部置中，各段字級以圖例字級為基準 */
+.day-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+/* 大字日期：月在上、日在下 */
+.day-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  margin-bottom: 0.2em;
+}
+
+.day-big-month {
+  font-size: 1.1em;
+}
+
+.day-big-day {
+  font-size: 1.8em;
+}
+
+/* 國曆、農曆：標籤上下對齊，日期在右欄置中 */
+.day-labeled {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.4em;
+  justify-items: center;
+}
+
+/* 日期和節日之間的分隔線 */
+.day-rule {
+  width: 6.3em;
+  border-top: 1px solid #e4e4e4;
+  margin: 0.5em 0;
+}
+
+/* 連假：同色外框 */
+.day-period {
+  margin-top: 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  padding: 0 0.5em;
+}
+
 /* 切換按鈕：左欄最上面，兩組分段按鈕（月制、版面），字級同圖例 */
 .switcher {
   display: flex;
@@ -213,6 +276,7 @@ body {
 
   .legend,
   .switcher,
+  .side-tabs,
   .year-title {
     font-size: calc(100cqw * 24 / 900);
   }
@@ -231,7 +295,7 @@ body {
 
   .year-title,
   .month-title,
-  .legend {
+  .info {
     justify-self: center;
   }
 
@@ -286,7 +350,12 @@ body {
     max-width: 480px;
   }
 
-  .legend {
+  .info {
     order: 3;
+  }
+
+  /* 頁籤字級同切換按鈕 */
+  .side-tabs {
+    font-size: 16px;
   }
 }

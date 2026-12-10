@@ -7,6 +7,8 @@ import MonthTitle from './components/MonthTitle'
 import YearTitle from './components/YearTitle'
 import { shiftYear, yearLabel } from './lib/year'
 import Legend from './components/Legend'
+import DayInfo from './components/DayInfo'
+import SideTabs, { type SideTab } from './components/SideTabs'
 import { lunarDate, nextMonth, prevMonth } from './lib/lunar'
 import { nextSolarMonth, prevSolarMonth } from './lib/solar'
 import { earthlyMonthOf, nextEarthlyMonth, prevEarthlyMonth } from './lib/earthly'
@@ -69,6 +71,8 @@ function App() {
   const [type, setType] = useState(typeFromUrl)
   // 錨點（框起來的那一天）：不進網址，存在 history.state，上一頁、下一頁帶得回來
   const [anchor, setAnchor] = useState(() => anchorFor(system, id))
+  // 左欄頁籤：預設「本月」；點日期格切到「這一天」；換月份、換年、換月制回「本月」
+  const [tab, setTab] = useState<SideTab>('month')
 
   // 瀏覽器上一頁、下一頁
   useEffect(() => {
@@ -79,6 +83,7 @@ function App() {
       setId(to)
       setType(typeFromUrl())
       setAnchor(anchorFor(s, to, e.state?.anchor))
+      setTab('month')
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -94,10 +99,12 @@ function App() {
     history.pushState({ anchor: a }, '', urlWithMonth(to))
     setId(to)
     setAnchor(a)
+    setTab('month')
   }
 
-  // 點日期格：錨點換成那一天（網址不變）
+  // 點日期格：錨點換成那一天（網址不變），左欄切到「這一天」
   const pick = (date: string) => {
+    setTab('day')
     if (date === anchor) return
     history.replaceState({ anchor: date }, '', location.href)
     setAnchor(date)
@@ -123,6 +130,7 @@ function App() {
     setSystem(s)
     setId(to)
     setAnchor(a)
+    setTab('month')
   }
 
   return (
@@ -142,7 +150,10 @@ function App() {
             onPrev={available(system, prev) ? () => go(prev) : undefined}
             onNext={available(system, next) ? () => go(next) : undefined}
           />
-          <Legend events={month.events} periods={month.periods} />
+          <div className="info">
+            <SideTabs value={tab} onChange={setTab} />
+            {tab === 'month' ? <Legend events={month.events} periods={month.periods} /> : <DayInfo month={month} date={anchor} system={system} />}
+          </div>
         </div>
         <div className="grid">
           {type === 'square' ? (
