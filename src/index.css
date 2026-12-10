@@ -1,6 +1,10 @@
+/* 全頁：手機點東西時不要閃點擊高亮（藍色），文字也不能反白選取 */
 body {
   margin: 0;
   background: #fff;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* 外層容器：依容器寬度切換排法 */
@@ -19,11 +23,6 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-/* 日期區：手機點格子時不要閃點擊高亮（藍色） */
-.grid svg {
-  -webkit-tap-highlight-color: transparent;
 }
 
 /*
