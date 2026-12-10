@@ -1,5 +1,6 @@
-import SquareCell, { RING_OFFSET, SQUARE_SIDE } from './SquareCell'
+import SquareCell, { SQUARE_SIDE } from './SquareCell'
 import { WEEKDAY_CHARS } from '../lib/weekday'
+import { anchorLast } from '../lib/anchorCell'
 import type { Day } from '../lib/month'
 import { moonShape } from '../lib/moon'
 import { cellColors } from '../lib/colors'
@@ -17,12 +18,12 @@ const WEEKDAY_IMAGES = [Sun, Mon, Tue, Wed, Thu, Fri, Sat]
 // layout-square.md「排列」：格子間距同六邊形（中心距 60 − 格高 54 × √3 / 2）
 const GAP = 60 - (54 * Math.sqrt(3)) / 2
 const PITCH = SQUARE_SIDE + GAP
-// 格子外往外留的邊：錨點的外圈外緣離格子邊 RING_OFFSET + 1（圈寬 2 的一半），再留 1px
-const PAD = RING_OFFSET + 2
+// 格子外往外留的邊：錨點那格放大後，外圈外緣離原本的格子邊約 9.3，留 10（手機上邊欄才不會被螢幕切掉）
+const PAD = 10
 
 interface Props {
   days: Day[]
-  /** 錨點（YYYY-MM-DD）：這一天的格子外面畫外圈 */
+  /** 錨點（YYYY-MM-DD）：這一天的格子放大、外面畫外圈 */
   anchor: string
   /** 點日期格：換錨點 */
   onPick: (date: string) => void
@@ -44,12 +45,13 @@ export default function SquareGrid({ days, anchor, onPick, showMonthMark }: Prop
   const h = (rows - 1) * PITCH + SQUARE_SIDE + 2 * PAD
 
   return (
-    <svg viewBox={`${-PAD} ${-PAD} ${w} ${h}`} style={{ display: 'block', width: '100%', height: 'auto' }}>
+    <svg viewBox={`${-PAD} ${-PAD} ${w} ${h}`} style={{ display: 'block', width: '100%', height: 'auto', overflow: 'visible' }}>
       {WEEKDAY_IMAGES.map((img, col) => {
         const { cx, cy } = center(0, col)
         return <SquareCell key={`w${col}`} cx={cx} cy={cy} image={img} label={WEEKDAY_CHARS[col]} />
       })}
-      {days.map((d, k) => {
+      {/* 錨點那格最後畫，放大後才蓋得住鄰格 */}
+      {anchorLast(days, anchor).map(({ d, k }) => {
         const { cx, cy } = center(1 + Math.floor((startDow + k) / 7), (startDow + k) % 7)
         const day = Number(d.date.slice(8))
         const { light, dark } = cellColors(d.hue)

@@ -2,6 +2,8 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 import WeekdayText from './WeekdayText'
+import AnchorShadow from './AnchorShadow'
+import { ANCHOR_SCALE } from '../lib/anchorCell'
 import { IMAGE_SCALE } from '../lib/weekday'
 
 // layout-square.md「格子大小」：正方形邊長 = 六邊形的格高 54 × √3 / 2，外接圓 r = 邊長 / √2
@@ -11,15 +13,15 @@ const HALF = SQUARE_SIDE / 2
 const R = SQUARE_SIDE / Math.SQRT2
 const K = R / 27
 
-// 錨點的外圈：圈的內緣離格子外框外緣 2px、圈寬 2px（格子外框中線在邊上、外側 1px，所以圈的中線離邊 4px）
-export const RING_OFFSET = 4
+// 錨點的外圈：圈的中線離格邊 4px、圈寬 2.5px；之後整格連圈再放大 ANCHOR_SCALE
+const RING_OFFSET = 4
 
 interface Props {
   /** 格子中心 */
   cx: number
   cy: number
   label?: string
-  /** 錨點：外面多畫一圈外圈，顏色同格子的深色 */
+  /** 錨點：整格放大、加陰影，外面多畫一圈同格子深色的外圈 */
   anchor?: boolean
   /** 點格子（日期格才有） */
   onClick?: () => void
@@ -40,6 +42,7 @@ export default function SquareCell({ cx, cy, label, anchor, onClick, border, lig
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const squareClip = `sq${id}`
   const darkClip = `dark${id}`
+  const shadow = `anchor${id}`
 
   const rect = (props: React.SVGProps<SVGRectElement>) => (
     <rect x={-HALF} y={-HALF} width={SQUARE_SIDE} height={SQUARE_SIDE} {...props} />
@@ -83,7 +86,13 @@ export default function SquareCell({ cx, cy, label, anchor, onClick, border, lig
   }
 
   return (
-    <g transform={`translate(${cx} ${cy})`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
+    <g
+      transform={`translate(${cx} ${cy})${anchor ? ` scale(${ANCHOR_SCALE})` : ''}`}
+      filter={anchor ? `url(#${shadow})` : undefined}
+      onClick={onClick}
+      style={onClick ? { cursor: 'pointer' } : undefined}
+    >
+      {anchor && <AnchorShadow id={shadow} />}
       {rect({ fill: light })}
       {moon && (
         <>
@@ -111,7 +120,7 @@ export default function SquareCell({ cx, cy, label, anchor, onClick, border, lig
           height: SQUARE_SIDE + 2 * RING_OFFSET,
           fill: 'none',
           stroke: dark,
-          strokeWidth: 2,
+          strokeWidth: 2.5,
         })}
     </g>
   )

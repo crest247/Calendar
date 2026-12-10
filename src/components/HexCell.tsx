@@ -2,13 +2,15 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 import WeekdayText from './WeekdayText'
+import AnchorShadow from './AnchorShadow'
+import { ANCHOR_SCALE } from '../lib/anchorCell'
 import { IMAGE_SCALE } from '../lib/weekday'
 
 // 平頂六邊形，放在 54×54 的方框內（頂點取自範例 SVG）
 export const HEX_POINTS = '13.5,3.6173 40.5,3.6173 54,27 40.5,50.3827 13.5,50.3827 0,27'
 
-// 錨點的外圈：六邊形往外放大，圈的內緣離格子外框外緣 2px、圈寬 2px
-// （格子外框中線在邊上、外側 1px，所以圈的中線離邊 4px）；是正六邊形，從中心等比放大
+// 錨點的外圈：六邊形往外放大，圈的中線離格邊 4px、圈寬 2.5px；是正六邊形，從中心等比放大。
+// 之後整格連圈再放大 ANCHOR_SCALE
 const HEX_APOTHEM = 27 * Math.cos(Math.PI / 6)
 const RING_SCALE = (HEX_APOTHEM + 4) / HEX_APOTHEM
 const HEX_RING_POINTS = HEX_POINTS.split(' ')
@@ -22,7 +24,7 @@ interface Props {
   x: number
   y: number
   label?: string
-  /** 錨點：外面多畫一圈外圈，顏色同格子的深色 */
+  /** 錨點：整格放大、加陰影，外面多畫一圈同格子深色的外圈 */
   anchor?: boolean
   /** 點格子（日期格才有） */
   onClick?: () => void
@@ -43,6 +45,9 @@ export default function HexCell({ x, y, label, anchor, onClick, border, light = 
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const hexClip = `hex${id}`
   const darkClip = `dark${id}`
+  const shadow = `anchor${id}`
+  // 從格子中心放大
+  const zoom = anchor ? ` translate(27 27) scale(${ANCHOR_SCALE}) translate(-27 -27)` : ''
 
   const text = (fill: string) => (
     <>
@@ -83,7 +88,13 @@ export default function HexCell({ x, y, label, anchor, onClick, border, light = 
   }
 
   return (
-    <g transform={`translate(${x} ${y})`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
+    <g
+      transform={`translate(${x} ${y})${zoom}`}
+      filter={anchor ? `url(#${shadow})` : undefined}
+      onClick={onClick}
+      style={onClick ? { cursor: 'pointer' } : undefined}
+    >
+      {anchor && <AnchorShadow id={shadow} />}
       <polygon points={HEX_POINTS} fill={light} />
       {moon && (
         <>
@@ -105,7 +116,7 @@ export default function HexCell({ x, y, label, anchor, onClick, border, light = 
       {!moon && text(dark)}
       {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
       {border && <polygon points={HEX_POINTS} fill="none" stroke={border} strokeWidth={2} />}
-      {anchor && <polygon points={HEX_RING_POINTS} fill="none" stroke={dark} strokeWidth={2} />}
+      {anchor && <polygon points={HEX_RING_POINTS} fill="none" stroke={dark} strokeWidth={2.5} />}
     </g>
   )
 }
