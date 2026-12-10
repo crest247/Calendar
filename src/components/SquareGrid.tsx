@@ -17,8 +17,8 @@ const WEEKDAY_IMAGES = [Sun, Mon, Tue, Wed, Thu, Fri, Sat]
 // layout-square.md「排列」：格子間距同六邊形（中心距 60 − 格高 54 × √3 / 2）
 const GAP = 60 - (54 * Math.sqrt(3)) / 2
 const PITCH = SQUARE_SIDE + GAP
-// 格子外往外留的邊：錨點的外圈外緣離格子邊 RING_OFFSET + 1.25（圈寬 2.5 的一半），再留 1px
-const PAD = RING_OFFSET + 2.25
+// 格子外往外留的邊：錨點的外圈外緣離格子邊 RING_OFFSET + 4（圈寬 8 的一半）
+const PAD = RING_OFFSET + 4
 
 interface Props {
   days: Day[]

@@ -7,10 +7,9 @@ import { IMAGE_SCALE } from '../lib/weekday'
 // 平頂六邊形，放在 54×54 的方框內（頂點取自範例 SVG）
 export const HEX_POINTS = '13.5,3.6173 40.5,3.6173 54,27 40.5,50.3827 13.5,50.3827 0,27'
 
-// 錨點的外圈：六邊形往外放大，圈的內緣離格子外框外緣 3.5px、圈寬 2.5px
-// （格子外框中線在邊上、外側 1px，所以圈的中線離邊 5.75px）；是正六邊形，從中心等比放大
+// 錨點的外圈：緊貼格子外框、露出 7px。畫寬 8px、中線離邊 4px（內側 1px 被外框蓋住）；是正六邊形，從中心等比放大
 const HEX_APOTHEM = 27 * Math.cos(Math.PI / 6)
-const RING_SCALE = (HEX_APOTHEM + 5.75) / HEX_APOTHEM
+const RING_SCALE = (HEX_APOTHEM + 4) / HEX_APOTHEM
 const HEX_RING_POINTS = HEX_POINTS.split(' ')
   .map((p) => {
     const [px, py] = p.split(',').map(Number)
@@ -86,6 +85,8 @@ export default function HexCell({ x, y, label, anchor, ring, onClick, border, li
 
   return (
     <g transform={`translate(${x} ${y})`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
+      {/* 外圈最先畫、墊在格子下面：內緣被格子外框蓋住，兩者之間才不會露出白縫 */}
+      {anchor && <polygon points={HEX_RING_POINTS} fill="none" stroke={ring} strokeWidth={8} />}
       <polygon points={HEX_POINTS} fill={light} />
       {moon && (
         <>
@@ -107,7 +108,6 @@ export default function HexCell({ x, y, label, anchor, ring, onClick, border, li
       {!moon && text(dark)}
       {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
       {border && <polygon points={HEX_POINTS} fill="none" stroke={border} strokeWidth={2} />}
-      {anchor && <polygon points={HEX_RING_POINTS} fill="none" stroke={ring} strokeWidth={2.5} />}
     </g>
   )
 }

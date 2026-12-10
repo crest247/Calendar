@@ -11,8 +11,8 @@ const HALF = SQUARE_SIDE / 2
 const R = SQUARE_SIDE / Math.SQRT2
 const K = R / 27
 
-// 錨點的外圈：圈的內緣離格子外框外緣 3.5px、圈寬 2.5px（格子外框中線在邊上、外側 1px，所以圈的中線離邊 5.75px）
-export const RING_OFFSET = 5.75
+// 錨點的外圈：緊貼格子外框、露出 7px。畫寬 8px、中線離邊 4px（內側 1px 被外框蓋住）
+export const RING_OFFSET = 4
 
 interface Props {
   /** 格子中心 */
@@ -86,6 +86,17 @@ export default function SquareCell({ cx, cy, label, anchor, ring, onClick, borde
 
   return (
     <g transform={`translate(${cx} ${cy})`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
+      {/* 外圈最先畫、墊在格子下面：內緣被格子外框蓋住，兩者之間才不會露出白縫 */}
+      {anchor &&
+        rect({
+          x: -HALF - RING_OFFSET,
+          y: -HALF - RING_OFFSET,
+          width: SQUARE_SIDE + 2 * RING_OFFSET,
+          height: SQUARE_SIDE + 2 * RING_OFFSET,
+          fill: 'none',
+          stroke: ring,
+          strokeWidth: 8,
+        })}
       {rect({ fill: light })}
       {moon && (
         <>
@@ -105,16 +116,6 @@ export default function SquareCell({ cx, cy, label, anchor, ring, onClick, borde
       {!moon && text(dark)}
       {/* 外框最後畫、蓋在內容上：內容邊緣的反鋸齒才不會在外框內側露出一條縫 */}
       {border && rect({ fill: 'none', stroke: border, strokeWidth: 2 })}
-      {anchor &&
-        rect({
-          x: -HALF - RING_OFFSET,
-          y: -HALF - RING_OFFSET,
-          width: SQUARE_SIDE + 2 * RING_OFFSET,
-          height: SQUARE_SIDE + 2 * RING_OFFSET,
-          fill: 'none',
-          stroke: ring,
-          strokeWidth: 2.5,
-        })}
     </g>
   )
 }

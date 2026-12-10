@@ -27,9 +27,9 @@ function slot(row: number, i: number) {
   return i < 3 ? { x: TOP_X[i], y } : { x: BOTTOM_X[i - 3], y: y + ROW_OFFSET }
 }
 
-// 日期區範圍：格子 x 187～553，再加上錨點的外圈往外凸出（尖角約 8.1px、邊 7px）：
-// 左邊最外的格子外圈到 x ≈ 178.9、右邊到 ≈ 561.1；
-// y 從 57（星期列上緣）到第 5 排日期的上排下緣的外圈（≈ 414.4）→ 取 414（最多 31 天）；
+// 日期區範圍：格子 x 187～553，再加上錨點的外圈往外凸出（尖角約 9.2px、邊 8px）：
+// 左邊最外的格子外圈到 x ≈ 177.8、右邊到 ≈ 562.2；
+// y 從 57（星期列上緣）到第 5 排日期的上排下緣（≈ 412.4）加邊 → 414（最多 31 天）；
 // 32 天會用到第 5 排的下排，高度多 ROW_OFFSET。高度一律留成 32 天的高度，天數少時下方留白
 const VIEW = { x: 176.5, y: 57, w: 387, h: 414 - 57 + ROW_OFFSET }
 
@@ -47,7 +47,8 @@ export default function HexGrid({ days, anchor, onPick, showMonthMark }: Props) 
   return (
     <svg
       viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
+      // 32 天的月份選到最後一排時，外圈比範圍多出約 1.4px，讓它畫出來
+      style={{ display: 'block', width: '100%', height: 'auto', overflow: 'visible' }}
     >
       {/* 星期列：第 i 格 = 第 i 天的星期（從初一的星期開始輪） */}
       {days.slice(0, 7).map((d, i) => {
