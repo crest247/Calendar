@@ -2,8 +2,6 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 import WeekdayText from './WeekdayText'
-import AnchorShadow from './AnchorShadow'
-import { ANCHOR_SCALE } from '../lib/anchorCell'
 import { IMAGE_SCALE } from '../lib/weekday'
 
 // layout-square.md「格子大小」：正方形邊長 = 六邊形的格高 54 × √3 / 2，外接圓 r = 邊長 / √2
@@ -13,16 +11,18 @@ const HALF = SQUARE_SIDE / 2
 const R = SQUARE_SIDE / Math.SQRT2
 const K = R / 27
 
-// 錨點的外圈：圈的中線離格邊 4px、圈寬 2.5px；之後整格連圈再放大 ANCHOR_SCALE
-const RING_OFFSET = 4
+// 錨點的外圈：圈的內緣離格子外框外緣 3.5px、圈寬 2.5px（格子外框中線在邊上、外側 1px，所以圈的中線離邊 5.75px）
+export const RING_OFFSET = 5.75
 
 interface Props {
   /** 格子中心 */
   cx: number
   cy: number
   label?: string
-  /** 錨點：整格放大、加陰影，外面多畫一圈同格子深色的外圈 */
+  /** 錨點：外面多畫一圈外圈 */
   anchor?: boolean
+  /** 外圈顏色（同圖例文字色） */
+  ring?: string
   /** 點格子（日期格才有） */
   onClick?: () => void
   /** 外框顏色（以格子邊緣為中線，寬 2px） */
@@ -38,11 +38,10 @@ interface Props {
   image?: string
 }
 
-export default function SquareCell({ cx, cy, label, anchor, onClick, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
+export default function SquareCell({ cx, cy, label, anchor, ring, onClick, border, light = '#c9c9c9', dark = '#4c4c4c', moon, monthMark, image }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const squareClip = `sq${id}`
   const darkClip = `dark${id}`
-  const shadow = `anchor${id}`
 
   const rect = (props: React.SVGProps<SVGRectElement>) => (
     <rect x={-HALF} y={-HALF} width={SQUARE_SIDE} height={SQUARE_SIDE} {...props} />
@@ -86,13 +85,7 @@ export default function SquareCell({ cx, cy, label, anchor, onClick, border, lig
   }
 
   return (
-    <g
-      transform={`translate(${cx} ${cy})${anchor ? ` scale(${ANCHOR_SCALE})` : ''}`}
-      filter={anchor ? `url(#${shadow})` : undefined}
-      onClick={onClick}
-      style={onClick ? { cursor: 'pointer' } : undefined}
-    >
-      {anchor && <AnchorShadow id={shadow} />}
+    <g transform={`translate(${cx} ${cy})`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
       {rect({ fill: light })}
       {moon && (
         <>
@@ -119,7 +112,7 @@ export default function SquareCell({ cx, cy, label, anchor, onClick, border, lig
           width: SQUARE_SIDE + 2 * RING_OFFSET,
           height: SQUARE_SIDE + 2 * RING_OFFSET,
           fill: 'none',
-          stroke: dark,
+          stroke: ring,
           strokeWidth: 2.5,
         })}
     </g>
