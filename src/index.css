@@ -77,7 +77,7 @@ body {
   align-items: center;
 }
 
-/* 頁籤字級同圖例，和月份大字之間的距離同圖例原本的上緣 */
+/* 頁籤和月份大字之間空 0.4em */
 .side-tabs {
   display: flex;
   gap: 1em;
@@ -292,7 +292,7 @@ body {
 /*
  * 寬：整塊依視窗高度縮放，放進一個畫面，上下左右留 24px，垂直置中。
  * 兩種版面的日期區外框都是正方形，內容寬 W 時高 = W × 2/3，所以 W 上限 = 可用高度 × 1.5。
- * 左欄字級跟著內容寬等比例縮放：內容寬 900px 時大字 64px、箭頭 48px、圖例 24px、月制和版面切換 18px。
+ * 左欄字級跟著內容寬等比例縮放：內容寬 900px 時大字 96px、箭頭 48px、圖例 24px、月制和版面切換、本月／這一天頁籤 18px。
  * 左欄要比日期區矮（最長的月份有 16 列圖例）：切換按鈕排成一列、圖例行距 1。
  */
 @container page (width >= 768px) {
@@ -307,7 +307,7 @@ body {
   }
 
   .month-char {
-    font-size: calc(100cqw * 64 / 900);
+    font-size: calc(100cqw * 96 / 900);
   }
 
   .month-nav {
@@ -315,9 +315,13 @@ body {
   }
 
   .legend,
-  .side-tabs,
   .year-title {
     font-size: calc(100cqw * 24 / 900);
+  }
+
+  /* 本月／這一天頁籤：和月制切換同一級 */
+  .side-tabs {
+    font-size: calc(100cqw * 18 / 900);
   }
 
   /* 月制膠囊和版面圖示排同一列 */
