@@ -71,7 +71,8 @@ function App() {
   const [type, setType] = useState(typeFromUrl)
   // 錨點（框起來的那一天）：不進網址，存在 history.state，上一頁、下一頁帶得回來
   const [anchor, setAnchor] = useState(() => anchorFor(system, id))
-  // 左欄頁籤：預設「本月」；點日期格切到「這一天」；換月份、換年、換月制回「本月」
+  // 左欄頁籤：預設「本月」；點日期格切到「這一天」；換月制、換版面保留；
+  // 換月份、換年：六邊形保留，正方形回「本月」；上一頁、下一頁回「本月」
   const [tab, setTab] = useState<SideTab>('month')
 
   // 瀏覽器上一頁、下一頁
@@ -99,7 +100,7 @@ function App() {
     history.pushState({ anchor: a }, '', urlWithMonth(to))
     setId(to)
     setAnchor(a)
-    setTab('month')
+    if (type !== 'hexagon') setTab('month')
   }
 
   // 點日期格：錨點換成那一天（網址不變），左欄切到「這一天」
@@ -130,7 +131,6 @@ function App() {
     setSystem(s)
     setId(to)
     setAnchor(a)
-    setTab('month')
   }
 
   return (
