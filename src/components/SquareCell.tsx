@@ -2,6 +2,7 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 import WeekdayText from './WeekdayText'
+import { IMAGE_SCALE } from '../lib/weekday'
 
 // layout-square.md「格子大小」：正方形邊長 = 六邊形的格高 54 × √3 / 2，外接圓 r = 邊長 / √2
 export const SQUARE_SIDE = (54 * Math.sqrt(3)) / 2
@@ -68,7 +69,14 @@ export default function SquareCell({ cx, cy, label, anchor, onClick, border, lig
         <defs>
           <clipPath id={squareClip}>{rect({})}</clipPath>
         </defs>
-        <image href={image} x={-R} y={-R} width={2 * R} height={2 * R} clipPath={`url(#${squareClip})`} />
+        <image
+          href={image}
+          x={-R * IMAGE_SCALE}
+          y={-R * IMAGE_SCALE}
+          width={2 * R * IMAGE_SCALE}
+          height={2 * R * IMAGE_SCALE}
+          clipPath={`url(#${squareClip})`}
+        />
         {label && <WeekdayText x={0} y={0} text={label} />}
       </g>
     )

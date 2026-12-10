@@ -2,6 +2,7 @@ import { useId } from 'react'
 import type { MoonShape } from '../lib/moon'
 import { darkPath } from './moonPath'
 import WeekdayText from './WeekdayText'
+import { IMAGE_SCALE } from '../lib/weekday'
 
 // 平頂六邊形，放在 54×54 的方框內（頂點取自範例 SVG）
 export const HEX_POINTS = '13.5,3.6173 40.5,3.6173 54,27 40.5,50.3827 13.5,50.3827 0,27'
@@ -68,7 +69,14 @@ export default function HexCell({ x, y, label, anchor, onClick, border, light = 
             <polygon points={HEX_POINTS} />
           </clipPath>
         </defs>
-        <image href={image} width={54} height={54} clipPath={`url(#${hexClip})`} />
+        <image
+          href={image}
+          x={27 - 27 * IMAGE_SCALE}
+          y={27 - 27 * IMAGE_SCALE}
+          width={54 * IMAGE_SCALE}
+          height={54 * IMAGE_SCALE}
+          clipPath={`url(#${hexClip})`}
+        />
         {label && <WeekdayText x={27} y={27} text={label} />}
       </g>
     )
