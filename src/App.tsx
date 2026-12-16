@@ -55,6 +55,12 @@ function urlWith(changes: Record<string, string>) {
 
 const urlWithMonth = (to: MonthId) => urlWith({ m: monthKey(to) })
 
+/** 嵌在 iframe 裡只覆寫瀏覽紀錄，不新增（不佔外層網站的上一頁） */
+function writeUrl(state: unknown, url: string) {
+  if (window.self !== window.top) history.replaceState(state, '', url)
+  else history.pushState(state, '', url)
+}
+
 const typeFromUrl = () => parseTypeParam(new URLSearchParams(location.search).get('type'))
 const systemFromUrl = () => parseSystemParam(new URLSearchParams(location.search).get('system'))
 
@@ -97,7 +103,7 @@ function App() {
   // 換月份、換年：錨點跑到新月的同一個第幾天
   const go = (to: MonthId) => {
     const a = moveAnchor(month.days, buildMonthIn(system, to)!.days, anchor)
-    history.pushState({ anchor: a }, '', urlWithMonth(to))
+    writeUrl({ anchor: a }, urlWithMonth(to))
     setId(to)
     setAnchor(a)
     if (type !== 'hexagon') setTab('month')
@@ -118,7 +124,7 @@ function App() {
 
   const switchType = (t: LayoutType) => {
     if (t === type) return
-    history.pushState({ anchor }, '', urlWith({ type: t }))
+    writeUrl({ anchor }, urlWith({ type: t }))
     setType(t)
   }
 
@@ -127,7 +133,7 @@ function App() {
     if (s === system) return
     const a = clampDate(s, anchor)
     const to = monthContaining(s, a)
-    history.pushState({ anchor: a }, '', urlWith({ system: s, m: monthKey(to) }))
+    writeUrl({ anchor: a }, urlWith({ system: s, m: monthKey(to) }))
     setSystem(s)
     setId(to)
     setAnchor(a)
