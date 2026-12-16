@@ -133,7 +133,10 @@ function App() {
     if (s === system) return
     const a = clampDate(s, anchor)
     const to = monthContaining(s, a)
-    writeUrl({ anchor: a }, urlWith({ system: s, m: monthKey(to) }))
+    // 網址原本沒有 m 就不帶：分享出去的連結，打開是當下的月份
+    const changes: Record<string, string> = { system: s }
+    if (new URLSearchParams(location.search).has('m')) changes.m = monthKey(to)
+    writeUrl({ anchor: a }, urlWith(changes))
     setSystem(s)
     setId(to)
     setAnchor(a)
