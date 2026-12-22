@@ -1,4 +1,4 @@
-// calendar-systems.md「切換按鈕」：月制、版面都是膠囊開關，版面用圖示
+// calendar-systems.md「切換按鈕」：月制、版面都是膠囊開關，版面用圖示；右邊一顆圓形「今」跳到今天
 import type { MonthSystem } from '../lib/systemParam'
 import type { LayoutType } from '../lib/typeParam'
 
@@ -19,9 +19,10 @@ interface Props {
   type: LayoutType
   onSystem: (s: MonthSystem) => void
   onType: (t: LayoutType) => void
+  onToday: () => void
 }
 
-export default function Switcher({ system, type, onSystem, onType }: Props) {
+export default function Switcher({ system, type, onSystem, onType, onToday }: Props) {
   return (
     <div className="switcher">
       <div className="pill" role="group" aria-label="月制">
@@ -46,6 +47,9 @@ export default function Switcher({ system, type, onSystem, onType }: Props) {
           </button>
         ))}
       </div>
+      <button className="today-btn" aria-label="跳到今天" onClick={onToday}>
+        今
+      </button>
     </div>
   )
 }

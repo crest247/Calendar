@@ -122,6 +122,21 @@ function App() {
   const prevYear = shiftYear(id, -1)
   const nextYear = shiftYear(id, 1)
 
+  // 跳到今天：網址的 m 清掉，月份換成今天所在的月，錨點換成今天，左欄切到「這一天」
+  const goToday = () => {
+    const today = todayInTaiwan()
+    const to = currentMonth(system)
+    const params = new URLSearchParams(location.search)
+    setTab('day')
+    // 網址沒有 m、月份和錨點都已經是今天：什麼都不用換，也不多一筆瀏覽紀錄
+    if (!params.has('m') && monthKey(to) === monthKey(id) && today === anchor) return
+    params.delete('m')
+    const query = params.toString()
+    writeUrl({ anchor: today }, location.pathname + (query ? `?${query}` : ''))
+    setId(to)
+    setAnchor(today)
+  }
+
   const switchType = (t: LayoutType) => {
     if (t === type) return
     writeUrl({ anchor }, urlWith({ type: t }))
@@ -147,7 +162,7 @@ function App() {
       <div className={`layout layout-${type}`}>
         {/* 左欄：切換按鈕 + 年份 + 月份大字 + 圖例 */}
         <div className="side">
-          <Switcher system={system} type={type} onSystem={switchSystem} onType={switchType} />
+          <Switcher system={system} type={type} onSystem={switchSystem} onType={switchType} onToday={goToday} />
           <YearTitle
             label={yearLabel(system, month)}
             onPrev={available(system, prevYear) ? () => go(prevYear) : undefined}
