@@ -179,15 +179,34 @@ body {
   line-height: 1;
 }
 
-/* 月制：淺灰膠囊，目前選的是白底 */
+/* 月制：淺灰膠囊，目前選的是白底（一塊滑塊，換選項時滑過去）；
+   按鈕等寬排成一列，滑塊寬度是 1/n、位置是第 --i 格 */
 .pill {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 0.1em;
   background: #f1f1f1;
   border-radius: 99px;
 }
 
+.pill-thumb {
+  position: absolute;
+  top: 0.1em;
+  bottom: 0.1em;
+  left: 0.1em;
+  width: calc((100% - 0.2em) / var(--n));
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 99px;
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.2s ease;
+}
+
 .pill-btn {
+  position: relative;
   font: inherit;
   color: #777;
   background: none;
@@ -195,12 +214,11 @@ body {
   border-radius: 99px;
   padding: 0.2em 0.7em;
   cursor: pointer;
+  transition: color 0.2s ease;
 }
 
 .pill-btn[aria-pressed='true'] {
   color: #000;
-  background: #fff;
-  border-color: #ddd;
 }
 
 /* 版面膠囊：放圖示，目前選的圖示填深色；高度和月制膠囊一樣 */
@@ -218,11 +236,23 @@ body {
   stroke: #bbb;
   stroke-width: 2;
   stroke-linejoin: round;
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
 }
 
 .icon-btn[aria-pressed='true'] svg {
   fill: #444;
   stroke: #444;
+}
+
+/* 系統設定「減少動態效果」：滑塊、字色、圖示都直接切換 */
+@media (prefers-reduced-motion: reduce) {
+  .pill-thumb,
+  .pill-btn,
+  .icon-btn svg {
+    transition: none;
+  }
 }
 
 /* 今：灰底正圓，高度跟左邊的膠囊一樣（stretch + 1:1），深灰字；
