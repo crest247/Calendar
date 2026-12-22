@@ -246,6 +246,15 @@ body {
   stroke: #444;
 }
 
+/* 系統設定「減少動態效果」：滑塊、字色、圖示都直接切換 */
+@media (prefers-reduced-motion: reduce) {
+  .pill-thumb,
+  .pill-btn,
+  .icon-btn svg {
+    transition: none;
+  }
+}
+
 /* 今：灰底正圓，高度跟左邊的膠囊一樣（stretch + 1:1），深灰字；
    選定的日期是今天時，裡面多一個白底加邊框的圓（仿膠囊的選中狀態） */
 .today-btn {
@@ -271,26 +280,12 @@ body {
   justify-content: center;
   border: 1px solid transparent;
   border-radius: 50%;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease;
 }
 
 .today-btn[aria-pressed='true'] .today-face {
   color: #000;
   background: #fff;
   border-color: #ddd;
-}
-
-/* 系統設定「減少動態效果」：滑塊、字色、圖示、「今」的白圓都直接切換 */
-@media (prefers-reduced-motion: reduce) {
-  .pill-thumb,
-  .pill-btn,
-  .icon-btn svg,
-  .today-face {
-    transition: none;
-  }
 }
 
 /* 年份：月份大字上方一列，字級同圖例；兩側是上一年、下一年按鈕 */
