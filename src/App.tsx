@@ -162,7 +162,7 @@ function App() {
       <div className={`layout layout-${type}`}>
         {/* 左欄：切換按鈕 + 年份 + 月份大字 + 圖例 */}
         <div className="side">
-          <Switcher system={system} type={type} onSystem={switchSystem} onType={switchType} onToday={goToday} />
+          <Switcher system={system} type={type} onSystem={switchSystem} onType={switchType} onToday={goToday} isToday={anchor === todayInTaiwan()} />
           <YearTitle
             label={yearLabel(system, month)}
             onPrev={available(system, prevYear) ? () => go(prevYear) : undefined}

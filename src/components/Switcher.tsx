@@ -20,9 +20,11 @@ interface Props {
   onSystem: (s: MonthSystem) => void
   onType: (t: LayoutType) => void
   onToday: () => void
+  /** 選定的日期是不是今天：是的話「今」是選取態 */
+  isToday: boolean
 }
 
-export default function Switcher({ system, type, onSystem, onType, onToday }: Props) {
+export default function Switcher({ system, type, onSystem, onType, onToday, isToday }: Props) {
   return (
     <div className="switcher">
       <div className="pill" role="group" aria-label="月制">
@@ -47,8 +49,8 @@ export default function Switcher({ system, type, onSystem, onType, onToday }: Pr
           </button>
         ))}
       </div>
-      <button className="today-btn" aria-label="跳到今天" onClick={onToday}>
-        今
+      <button className="today-btn" aria-label="跳到今天" aria-pressed={isToday} onClick={onToday}>
+        <span className="today-face">今</span>
       </button>
     </div>
   )

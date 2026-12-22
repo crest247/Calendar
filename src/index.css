@@ -225,18 +225,37 @@ body {
   stroke: #444;
 }
 
-/* 今：灰底正圓，高度跟左邊的膠囊一樣（stretch + 1:1），深灰字 */
+/* 今：灰底正圓，高度跟左邊的膠囊一樣（stretch + 1:1），深灰字；
+   選定的日期是今天時，裡面多一個白底加邊框的圓（仿膠囊的選中狀態） */
 .today-btn {
+  box-sizing: border-box;
   align-self: stretch;
   aspect-ratio: 1;
+  display: flex;
   font: inherit;
   line-height: 1;
   color: #444;
   background: #f1f1f1;
   border: none;
   border-radius: 50%;
-  padding: 0;
+  padding: 0.1em;
   cursor: pointer;
+}
+
+.today-face {
+  box-sizing: border-box;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+
+.today-btn[aria-pressed='true'] .today-face {
+  color: #000;
+  background: #fff;
+  border-color: #ddd;
 }
 
 /* 年份：月份大字上方一列，字級同圖例；兩側是上一年、下一年按鈕 */
